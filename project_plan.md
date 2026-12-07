@@ -251,8 +251,9 @@ Branches are independent unless a dependency is stated. Pick based on results of
 5. Describe "Thoughts" as learned explanations, never as the model's true reasoning.
 6. Keep one script per step and keep paths in `config.py`.
 7. After every session update sections 2, 3 and 6, bump `last_updated`, and
-   add one new dated minor version to `CHANGELOG.md` (`v1.0` -> `v1.1` -> ...)
-   for each completed work step. Do not rewrite earlier entries.
+   add one new dated entry to `CHANGELOG.md` per completed work step: patch
+   versions (`v1.0.0` -> `v1.0.1` -> ...). Three minor steps, or one major
+   step, start a new minor line (`v1.1.0`). Do not rewrite earlier entries.
 
 ## 8. Reference notes (from web search on 2026-11-20 unless marked)
 

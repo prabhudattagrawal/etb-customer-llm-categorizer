@@ -2,21 +2,25 @@
 
 Changes are grouped by version and date. Times are local (IST, UTC+05:30).
 
-Versioning rule: every completed work step adds one new minor version
-(`v1.0` -> `v1.1` -> `v1.2`, and so on) under the date the work finished.
-Do not rewrite existing entries; add a new one. Use the `Added`, `Changed`,
-`Fixed`, and `Verified` headings where they apply. Update this file alongside
-`project_plan.md`.
+Versioning rule. Every completed step adds one patch version
+(`v1.0.0` -> `v1.0.1` -> `v1.0.2`, ...). Three minor steps in the same line move
+the next step to a new minor line (`v1.0.x` -> `v1.1.0`). One major step moves
+straight to a new minor line (`v1.0.x` -> `v1.1.0`). The major number stays at
+`1` until a project-level milestone is declared.
 
-## v1.1 — 2026-12-07
+Do not rewrite existing entries; add a new one above. Use the `Added`,
+`Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
+alongside `project_plan.md`.
+
+## v1.0.1 — 2026-12-07
 
 ### Changed
 
 - Reorganized this changelog from timestamped notes into dated, versioned
-  entries, starting at `v1.0` for the original 2026-11-20 work.
+  entries, starting at `v1.0.0` for the original 2026-11-20 work.
 - Added versioning and maintenance rules to the header above.
-- Updated `project_plan.md` rule 7 to require one new dated version per
-  completed work step.
+- Updated `project_plan.md` rule 7 to require one new dated entry per completed
+  work step, using patch versions (`v1.0.x`).
 
 ### Added
 
@@ -41,7 +45,7 @@ Do not rewrite existing entries; add a new one. Use the `Added`, `Changed`,
 - No pipeline steps were run. Training (step 5) and evaluation (steps 6-7)
   remain unverified and unrun.
 
-## v1.0 — 2026-11-20
+## v1.0.0 — 2026-11-20
 
 Initial documented project version. Pipeline steps 1–4 were verified on the
 M2 Mac; MLX fine-tuning and evaluation were not yet run.
