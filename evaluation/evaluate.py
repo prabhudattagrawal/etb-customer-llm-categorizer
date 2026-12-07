@@ -1,0 +1,84 @@
+"""Step 6: generate Thoughts + Category for held-out customers and score them.
+
+Outputs (trained_output/reports/): metrics.json, eval_predictions.csv,
+classification_report.txt, confusion_matrix.csv
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pandas as pd
+from sklearn.metrics import accuracy_score, f1_score, classification_report, confusion_matrix
+
+import config
+from utils import parse_category, grounded
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=None)
+    ap.add_argument("--n", type=int, default=config.N_EVAL)
+    args = ap.parse_args()
+
+    from mlx_lm import load, generate
+
+    config.ensure_dirs()
+    test_p = config.PROCESSED_DIR / "test.csv"
+    if not test_p.exists():
+        raise SystemExit("Run dataset_prep/build_dataset.py first.")
+    if not (config.ADAPTER_DIR / "adapters.safetensors").exists():
+        raise SystemExit("No trained adapter in trained_output/adapters/. Run training/train_lora.py first.")
+
+    test = pd.read_csv(test_p)
+    ev = test.sample(min(args.n, len(test)), random_state=config.SEED).copy()
+
+    model, tok = load(str(config.find_model_path(args.model)), adapter_path=str(config.ADAPTER_DIR))
+
+    def ask(record_text):
+        msgs = [{"role": "system", "content": config.SYSTEM_PROMPT},
+                {"role": "user", "content": record_text}]
+        prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
+        return generate(model, tok, prompt=prompt, max_tokens=config.MAX_NEW_TOKENS).strip()
+
+    outs = []
+    for i, text in enumerate(ev["prompt_text"], 1):
+        outs.append(ask(text))
+        if i % 25 == 0:
+            print(f"generated {i}/{len(ev)}")
+    ev["generated"] = outs
+    ev["llm_pred"] = [parse_category(o) for o in outs]
+    ev["grounded"] = [grounded(o, p) for o, p in zip(outs, ev["prompt_text"])]
+
+    base_p = config.BASELINE_DIR / "test_predictions.csv"
+    if base_p.exists():
+        ev = ev.merge(pd.read_csv(base_p)[["customer_id", "xgb_pred"]], on="customer_id", how="left")
+
+    metrics = {
+        "n_evaluated": len(ev),
+        "llm_accuracy": accuracy_score(ev["category"], ev["llm_pred"]),
+        "llm_macro_f1": f1_score(ev["category"], ev["llm_pred"], average="macro"),
+        "invalid_outputs": int((ev["llm_pred"] == "INVALID").sum()),
+        "thoughts_grounded_pct": float(100 * ev["grounded"].mean()),
+    }
+    if "xgb_pred" in ev:
+        metrics["xgb_accuracy_same_rows"] = accuracy_score(ev["category"], ev["xgb_pred"])
+        metrics["xgb_macro_f1_same_rows"] = f1_score(ev["category"], ev["xgb_pred"], average="macro")
+
+    labels = config.CATEGORIES + ["INVALID"]
+    cm = pd.DataFrame(confusion_matrix(ev["category"], ev["llm_pred"], labels=labels), index=labels, columns=labels)
+    report = classification_report(ev["category"], ev["llm_pred"], zero_division=0)
+
+    ev.to_csv(config.REPORT_DIR / "eval_predictions.csv", index=False)
+    cm.to_csv(config.REPORT_DIR / "confusion_matrix.csv")
+    (config.REPORT_DIR / "classification_report.txt").write_text(report)
+    (config.REPORT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
+
+    print(json.dumps(metrics, indent=2)); print(); print(report); print(cm)
+    print(f"\nSaved -> {config.REPORT_DIR}")
+
+
+if __name__ == "__main__":
+    main()

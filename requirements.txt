@@ -1,0 +1,6 @@
+mlx-lm
+pandas
+numpy
+scikit-learn
+xgboost
+huggingface_hub

@@ -1,0 +1,20 @@
+{
+  "tenure_months": 48,
+  "cc_limit": 300000,
+  "util_pct": 82,
+  "spend_6m": 120000,
+  "spend_trend_pct": -35,
+  "n_txn_6m": 31,
+  "top_merchants": ["HPCL", "Airtel", "Swiggy"],
+  "pay_behaviour": "minimum",
+  "repay_ratio_pct": 8,
+  "autopay": false,
+  "has_savings": true,
+  "savings_avg_bal": 12000,
+  "salary_credit": false,
+  "digital_share_pct": 30,
+  "intl_share_pct": 0,
+  "cash_adv_6m": 40000,
+  "emi_active": true,
+  "dpd_12m": 2
+}

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Local customer data and generated datasets
+data/raw/*
+data/labelled/*
+data/processed/*
+data/mlx/*
+!data/raw/.gitkeep
+!data/labelled/.gitkeep
+!data/processed/.gitkeep
+!data/mlx/.gitkeep
+
+# Downloaded base models and generated training/evaluation artifacts
+input_model/*
+!input_model/README.md
+!input_model/download_model.py
+trained_output/*
+!trained_output/README.md
+
+# Session exports may contain conversation or tool data
+sessions/*
+!sessions/.gitkeep

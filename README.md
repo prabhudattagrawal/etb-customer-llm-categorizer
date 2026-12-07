@@ -1,0 +1,78 @@
+# ETB credit card customer categoriser (local LoRA fine-tune, Apple Silicon)
+
+Fine-tunes a small open-source LLM with MLX + LoRA to read a serialized credit card ETB
+customer record and generate **Thoughts** (short rationale) followed by a **Category**.
+Everything runs locally on an M-series Mac (16GB is enough for 1-3B 4-bit models).
+
+## Folders
+
+| Folder | Purpose |
+|---|---|
+| `input_model/` | **Paste the base model here** (an MLX model folder with `config.json` + `*.safetensors`) |
+| `trained_output/` | **Everything produced**: `adapters/` (trained LoRA), `reports/` (metrics, predictions), `baseline/` (XGBoost), `logs/` |
+| `data_generation/` | Step 1: synthetic customers |
+| `labelling/` | Step 2: category rules (`rules.py` holds the taxonomy) |
+| `dataset_prep/` | Step 3: serialize rows to text, split, write training files |
+| `baseline/` | Step 4: XGBoost baseline |
+| `training/` | Step 5: LoRA training |
+| `evaluation/` | Steps 6-7: score the model, print thoughts + final text |
+| `inference/` | Classify a single customer |
+| `data/` | Intermediate files (raw, labelled, processed, mlx) |
+| `config.py` / `utils.py` | Settings and shared helpers |
+
+## Quick start
+
+```bash
+# Python 3.12 recommended (3.11-3.14 supported; mlx-lm needs >=3.11)
+conda create -n etb-llm python=3.12 -y
+conda activate etb-llm
+pip install -r requirements.txt
+
+# get a model into input_model/ (or paste your own folder there)
+python input_model/download_model.py                 # Qwen2.5-1.5B-Instruct-4bit (~0.9GB)
+
+python run_all.py                                    # all steps
+# or one step at a time:
+python data_generation/generate_data.py
+python labelling/label_data.py
+python dataset_prep/build_dataset.py
+python baseline/xgb_baseline.py
+python training/train_lora.py
+python evaluation/evaluate.py
+python evaluation/show_examples.py --n 5
+python inference/predict.py
+```
+
+`python run_all.py --skip-training --skip-eval` runs only the data and baseline steps
+(works on any machine, no MLX needed).
+
+## Using your own data
+
+Put a CSV at `data/raw/customers.csv` (the generator will not overwrite it) with these columns:
+
+`customer_id, tenure_months, cc_limit, util_pct, spend_6m, spend_trend_pct, n_txn_6m,
+top_merchants ("A|B|C"), pay_behaviour (full/partial/minimum), repay_ratio_pct, autopay,
+has_savings, savings_avg_bal, salary_credit, digital_share_pct, intl_share_pct,
+cash_adv_6m, emi_active, dpd_12m`
+
+Then edit `labelling/rules.py` and `CATEGORIES` in `config.py` to your taxonomy, or replace
+the rules with labels from clustering / expert review. Use masked data only, on approved machines.
+
+## Other models
+
+Any MLX-format model works. Paste its folder into `input_model/` or run
+`python input_model/download_model.py --repo mlx-community/Qwen2.5-3B-Instruct-4bit`.
+If several model folders are present, the first alphabetically is used; pass `--model PATH` to choose.
+
+## Troubleshooting
+
+- Out of memory: `python training/train_lora.py --batch-size 2 --max-seq-length 384 --grad-checkpoint`
+- `--mask-prompt` not recognised: `pip install -U mlx-lm`, or add `--no-mask-prompt`.
+- No MLX on this machine: it needs Apple Silicon (arm64 macOS).
+
+## Caveats
+
+- Synthetic labels are produced by rules over the same features, so scores (XGBoost especially) are
+  inflated. The synthetic run only proves the pipeline works.
+- The generated Thoughts are learned explanations, not a faithful trace of the decision.
+  `grounded` in the evaluation only checks that cited numbers appear in the input.
