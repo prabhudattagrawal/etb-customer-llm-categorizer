@@ -26,13 +26,15 @@ def main():
     from mlx_lm import load, generate
 
     config.ensure_dirs()
-    test_p = config.PROCESSED_DIR / "test.csv"
-    if not test_p.exists():
+    test_parquet = config.PROCESSED_DIR / "test.parquet"
+    test_csv = config.PROCESSED_DIR / "test.csv"
+    if not test_parquet.exists() and not test_csv.exists():
         raise SystemExit("Run dataset_prep/build_dataset.py first.")
     if not (config.ADAPTER_DIR / "adapters.safetensors").exists():
         raise SystemExit("No trained adapter in trained_output/adapters/. Run training/train_lora.py first.")
 
-    test = pd.read_csv(test_p)
+    # Prefer Parquet; retain CSV fallback for existing project outputs.
+    test = pd.read_parquet(test_parquet, engine="pyarrow") if test_parquet.exists() else pd.read_csv(test_csv)
     ev = test.sample(min(args.n, len(test)), random_state=config.SEED).copy()
 
     model, tok = load(str(config.find_model_path(args.model)), adapter_path=str(config.ADAPTER_DIR))

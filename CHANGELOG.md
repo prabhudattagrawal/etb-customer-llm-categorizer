@@ -12,6 +12,40 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.0.2 — 2026-12-07
+
+Parquet migration reviewed against the update bundle in
+`Downloads/parquet_pipeline_update`.
+
+### Changed
+
+- `dataset_prep/build_dataset.py`: reads labelled Parquet with CSV fallback,
+  writes `data/processed/{train,valid,test}.parquet` and keeps CSV exports for
+  the XGBoost baseline.
+- `evaluation/evaluate.py`: reads `data/processed/test.parquet` first, with CSV
+  fallback.
+- `labelling/label_data.py`: reads raw Parquet, writes labelled Parquet plus a
+  CSV mirror. Added a CSV fallback for existing projects that only have
+  `data/raw/customers.csv`.
+- `data_generation/generate_data.py`: writes `data/raw/customers.parquet` and
+  keeps the CSV mirror, matching the migration notes.
+- `config.py`: added `RAW_DIR`, `LABELLED_DIR`, `RAW_PARQUET`, and
+  `LABELLED_PARQUET`; existing CSV constants are unchanged.
+- `requirements.txt`: added `pyarrow` for Parquet I/O.
+- `project_plan.md`, `README.md`: pipeline outputs and data-format guidance now
+  describe Parquet as primary and CSV as compatibility mirrors.
+- Added `PARQUET_MIGRATION.md` from the update bundle.
+
+### Reviewed by
+
+- OpenAI reviewed the Parquet migration changes.
+
+### Verified
+
+- Python compile check passed for every changed script.
+- No pipeline step was run. Training (step 5) and evaluation (steps 6-7)
+  remain unrun; data files were not regenerated.
+
 ## v1.0.1 — 2026-12-07
 
 ### Changed

@@ -48,7 +48,9 @@ python inference/predict.py
 
 ## Using your own data
 
-Put a CSV at `data/raw/customers.csv` (the generator will not overwrite it) with these columns:
+Put a Parquet or CSV file at `data/raw/customers.parquet` or `data/raw/customers.csv`
+(the generator will not overwrite existing data). Parquet is preferred; CSV is
+still read as a fallback. Columns:
 
 `customer_id, tenure_months, cc_limit, util_pct, spend_6m, spend_trend_pct, n_txn_6m,
 top_merchants ("A|B|C"), pay_behaviour (full/partial/minimum), repay_ratio_pct, autopay,

@@ -67,8 +67,9 @@ utils.py                   inr(), yn(), parse_category(), grounded()
 run_all.py                 runs steps 1-7; flags --skip-training --skip-eval
 CHANGELOG.md               dated log of every change and run (keep updated each session)
 sessions/                  exported OpenCode session JSON + human-readable session notes
-requirements.txt           mlx-lm, pandas, numpy, scikit-learn, xgboost, huggingface_hub
+requirements.txt           mlx-lm, pandas, numpy, scikit-learn, xgboost, huggingface_hub, pyarrow
 README.md                  human quick start
+PARQUET_MIGRATION.md       notes on the Parquet-first data format and CSV fallbacks
 input_model/               PASTE BASE MODEL HERE (MLX format: config.json + *.safetensors + tokenizer)
   download_model.py        optional: fetches mlx-community/Qwen2.5-1.5B-Instruct-4bit
 data_generation/generate_data.py    step 1 -> data/raw/customers.csv (skips if file exists; --force)
@@ -89,9 +90,9 @@ trained_output/{adapters,reports,baseline,logs}/   ALL OUTPUTS
 ### 2.2 Pipeline contract
 
 ```
-step 1  python data_generation/generate_data.py    -> data/raw/customers.csv
-step 2  python labelling/label_data.py             -> data/labelled/labelled.csv   (+ category, facts columns)
-step 3  python dataset_prep/build_dataset.py       -> data/mlx/{train,valid,test}.jsonl, data/processed/{train,valid,test}.csv
+step 1  python data_generation/generate_data.py    -> data/raw/customers.parquet (+ CSV mirror)
+step 2  python labelling/label_data.py             -> data/labelled/labelled.parquet (+ CSV mirror; reads raw Parquet, CSV fallback)
+step 3  python dataset_prep/build_dataset.py       -> data/mlx/{train,valid,test}.jsonl, data/processed/{train,valid,test}.parquet (+ CSV exports)
 step 4  python baseline/xgb_baseline.py            -> trained_output/baseline/{xgb_model.json,metrics.json,test_predictions.csv}
 step 5  python training/train_lora.py              -> trained_output/adapters/adapters.safetensors (+ adapter_config.json)
 step 6  python evaluation/evaluate.py              -> trained_output/reports/{metrics.json,eval_predictions.csv,classification_report.txt,confusion_matrix.csv}
@@ -99,7 +100,11 @@ step 7  python evaluation/show_examples.py --n 5
 infer   python inference/predict.py [--json file.json]
 ```
 
-### 2.3 Data schema (`data/raw/customers.csv`; real data must match)
+Tabular stages use Parquet as the primary format; CSV files remain as
+compatibility mirrors for the XGBoost baseline and existing scripts. Parquet
+I/O needs `pyarrow`.
+
+### 2.3 Data schema (`data/raw/customers.parquet`, with `customers.csv` mirror; real data must match)
 
 | column | type | meaning |
 |---|---|---|

@@ -1,8 +1,10 @@
-"""Step 1: create synthetic ETB credit card customers -> data/raw/customers.csv
+"""Step 1: create synthetic ETB credit card customers -> data/raw/customers.parquet
 
-Skipped if the file already exists (so your own data is never overwritten).
-Use --force to regenerate. To use real masked data, put a CSV with the same
-columns at data/raw/customers.csv and skip this step.
+Also writes a CSV mirror at data/raw/customers.csv for easy inspection.
+Skipped if the CSV already exists (so your own data is never overwritten).
+Use --force to regenerate. To use real masked data, put a CSV or Parquet with
+the same columns at data/raw/customers.csv or data/raw/customers.parquet and
+skip this step.
 """
 import argparse
 import sys
@@ -79,8 +81,9 @@ def main():
     rows = [make_customer(rng, a) for a in rng.choice(archs, size=args.n, p=w)]
     df = pd.DataFrame(rows)
     df.insert(0, "customer_id", [f"C{i:05d}" for i in range(len(df))])
+    df.to_parquet(config.RAW_PARQUET, index=False, engine="pyarrow", compression="snappy")
     df.to_csv(config.RAW_CSV, index=False)
-    print(f"Wrote {len(df)} synthetic customers -> {config.RAW_CSV}")
+    print(f"Wrote {len(df)} synthetic customers -> {config.RAW_PARQUET} (plus CSV mirror)")
 
 
 if __name__ == "__main__":

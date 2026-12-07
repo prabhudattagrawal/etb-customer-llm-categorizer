@@ -13,8 +13,12 @@ LOG_DIR = OUTPUT_DIR / "logs"
 DATA_DIR = ROOT / "data"
 
 # Data files
-RAW_CSV = DATA_DIR / "raw" / "customers.csv"
-LABELLED_CSV = DATA_DIR / "labelled" / "labelled.csv"
+RAW_DIR = DATA_DIR / "raw"
+LABELLED_DIR = DATA_DIR / "labelled"
+RAW_CSV = RAW_DIR / "customers.csv"
+LABELLED_CSV = LABELLED_DIR / "labelled.csv"
+RAW_PARQUET = RAW_DIR / "customers.parquet"
+LABELLED_PARQUET = LABELLED_DIR / "labelled.parquet"
 PROCESSED_DIR = DATA_DIR / "processed"
 MLX_DIR = DATA_DIR / "mlx"                      # train/valid/test .jsonl for mlx_lm.lora
 
