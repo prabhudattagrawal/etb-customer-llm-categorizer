@@ -250,7 +250,9 @@ Branches are independent unless a dependency is stated. Pick based on results of
 4. Do not overwrite `data/raw/customers.csv` if it holds real data (the generator already skips existing files).
 5. Describe "Thoughts" as learned explanations, never as the model's true reasoning.
 6. Keep one script per step and keep paths in `config.py`.
-7. After every session update sections 2, 3 and 6, bump `last_updated`, and append a dated entry to `CHANGELOG.md`.
+7. After every session update sections 2, 3 and 6, bump `last_updated`, and
+   add one new dated minor version to `CHANGELOG.md` (`v1.0` -> `v1.1` -> ...)
+   for each completed work step. Do not rewrite earlier entries.
 
 ## 8. Reference notes (from web search on 2026-11-20 unless marked)
 

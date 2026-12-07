@@ -1,7 +1,45 @@
 # Changelog
 
-Changes are grouped by date and version. Times are local (IST, UTC+05:30).
-Update this file alongside `project_plan.md` after each work session.
+Changes are grouped by version and date. Times are local (IST, UTC+05:30).
+
+Versioning rule: every completed work step adds one new minor version
+(`v1.0` -> `v1.1` -> `v1.2`, and so on) under the date the work finished.
+Do not rewrite existing entries; add a new one. Use the `Added`, `Changed`,
+`Fixed`, and `Verified` headings where they apply. Update this file alongside
+`project_plan.md`.
+
+## v1.1 — 2026-12-07
+
+### Changed
+
+- Reorganized this changelog from timestamped notes into dated, versioned
+  entries, starting at `v1.0` for the original 2026-11-20 work.
+- Added versioning and maintenance rules to the header above.
+- Updated `project_plan.md` rule 7 to require one new dated version per
+  completed work step.
+
+### Added
+
+- `.gitignore` covering Python caches, local datasets, downloaded model
+  weights, generated training outputs, `__pycache__`, `.DS_Store`, and session
+  exports.
+- Dedicated Git repository for `etb_llm_project/`, independent of the wider
+  home-directory repository, published at
+  https://github.com/prabhudattagrawal/etb-customer-llm-categorizer
+
+### Review status
+
+- Ran the EGM review on `project_plan.md` in interactive mode. Stage 5 (Zoom
+  Out) and Stage 6 (Comprehension) completed. Stage 7 reviewers completed, but
+  the review is paused for author revisions before its report and Stage 8.
+- Main open findings: undefined taxonomy purpose (Q-1/Q-4), speculative
+  roadmap and model upgrades before the current experiment runs, and missing
+  explicit compliance/data-preparation gates before real-data use.
+
+### Verified
+
+- No pipeline steps were run. Training (step 5) and evaluation (steps 6-7)
+  remain unverified and unrun.
 
 ## v1.0 — 2026-11-20
 
