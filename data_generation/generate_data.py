@@ -58,6 +58,22 @@ EXPECTED_COLUMNS = [
 ]
 
 
+def _validate_merchant_keys() -> None:
+    """Ensure every merchant category used in profiles exists in MERCHANTS."""
+    merchant_categories = set(MERCHANTS.keys())
+    for name, prof in PROFILES.items():
+        for cat in prof.get("merchant", ()):
+            if cat not in merchant_categories:
+                raise ValueError(
+                    f"Profile '{name}' uses unknown merchant category '{cat}'. "
+                    f"Available: {sorted(merchant_categories)}"
+                )
+
+
+# Run once at import so typos are caught immediately.
+_validate_merchant_keys()
+
+
 def sample_truncated_normal(rng: np.random.Generator, mean: float, sd: float,
                             low: float, high: float, attempts: int = 100) -> float:
     """Sample within bounds without accumulating probability at clipped edges."""

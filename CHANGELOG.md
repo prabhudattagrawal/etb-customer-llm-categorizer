@@ -12,6 +12,34 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.1.1 — 2026-12-08
+
+Configured 30,000 synthetic customers and ran pipeline steps 1–4.
+
+### Changed
+
+- `config.py`: `N_CUSTOMERS = 30000` (was 6000); `ITERS = 5250` (was 800) for
+  ~1 epoch training on 21k train examples.
+- `data_generation/generate_data.py`: added import-time validation that every
+  profile merchant category exists in `MERCHANTS`.
+
+### Generated
+
+- `data/raw/customers.parquet`: 30,000 rows (seed 42).
+- `data/labelled/labelled.parquet` + CSV mirror: 30,000 labelled rows.
+- `data/processed/{train,valid,test}.parquet` + CSV mirrors.
+- `data/mlx/{train,valid,test}.jsonl`: 21,000 / 4,500 / 4,500.
+- `trained_output/baseline/{xgb_model.json,metrics.json,test_predictions.csv}`.
+
+### Verified
+
+- Pipeline steps 1–4 completed successfully.
+- XGBoost baseline: accuracy 0.999, macro-F1 0.999 on synthetic test set.
+- Label mix: Steady Mainstream 51.5%, Salary-Primary Digital 21.2%,
+  Affluent Transactor 8.6%, Revolver 7.5%, Dormant 6.6%, Early-Warning 4.6%.
+- All six classes populated with >200 test examples each.
+- Memory profile: Parquet ~2 MB, train.jsonl ~17 MB.
+
 ## v1.1.0 — 2026-12-08
 
 Adopted the reviewed generator as canonical and cleared the generated

@@ -2,9 +2,9 @@
 project: etb-llm-categoriser
 title: Fine-tuning a small open-source LLM to categorise credit card ETB customers
 doc_version: 1.0
-last_updated: 2026-11-20
+last_updated: 2026-12-08
 owner_role: data scientist (credit risk), single user
-status: pipeline scaffolded; steps 1-4 verified on both Linux sandbox and the M2 Mac (N-1..N-3 done); MLX steps 5-7 written but NOT yet run
+status: pipeline steps 1-4 verified at 30k rows on M2 Mac; MLX step 5 (LoRA training) ready to run at 5250 iters (~1 epoch)
 repo_root: etb_llm_project/
 primary_language: python3
 target_hardware: Apple Silicon Mac (M2, 16GB unified memory), run locally
@@ -155,7 +155,7 @@ Category: Affluent Transactor
 
 ### 2.5 Key parameters (`config.py`)
 
-`SEED=42`, `N_CUSTOMERS=6000`, `ITERS=800`, `BATCH=4`, `LORA_LAYERS=16`, `LEARNING_RATE=1e-4`, `MAX_SEQ=512`, `N_EVAL=200`, `MAX_NEW_TOKENS=120`. Default base model: `mlx-community/Qwen2.5-1.5B-Instruct-4bit` (repo existence confirmed; the other mlx-community links in section 8 were not verified).
+`SEED=42`, `N_CUSTOMERS=30000`, `ITERS=5250`, `BATCH=4`, `LORA_LAYERS=16`, `LEARNING_RATE=1e-4`, `MAX_SEQ=512`, `N_EVAL=200`, `MAX_NEW_TOKENS=120`. Default base model: `mlx-community/Qwen2.5-1.5B-Instruct-4bit` (repo existence confirmed; the other mlx-community links in section 8 were not verified).
 
 ## 3. What needs to be done now
 
@@ -165,7 +165,7 @@ Ordered. Do not start a later task until the earlier one is `done-verified`.
 |---|---|---|---|
 | N-1 | On the Mac: create venv, `pip install -r requirements.txt`, confirm `import mlx_lm` works | done-verified | conda env `etb-llm` (python 3.12.16, arm64); `mlx-lm 0.32.2`, `mlx 0.32.4`, `xgboost 3.4.1`; `mx.metal.is_available()` True. Python 3.9 fallback env was removed |
 | N-2 | Put base model in `input_model/` (paste folder or `python input_model/download_model.py`) | done-verified | `input_model/Qwen2.5-1.5B-Instruct-4bit/config.json` exists (839 MB); `config.find_model_path()` resolves it; load+generate smoke test passed |
-| N-3 | Run steps 1-4 locally (`python run_all.py --skip-training --skip-eval`) | done-verified | exit 0; `data/mlx/train.jsonl` 4200 rows; XGBoost accuracy 0.9978, macro-F1 0.9976; all 6 class counts > 0. Needed `llvm-openmp` for XGBoost (see CHANGELOG) |
+| N-3 | Run steps 1-4 locally (`python run_all.py --skip-training --skip-eval`) | done-verified | exit 0; 30k rows; split 21000/4500/4500; XGBoost accuracy 0.999, macro-F1 0.999; all 6 class counts > 200. Needed `llvm-openmp` for XGBoost (see CHANGELOG) |
 | N-4 | Run step 5 training | todo | `trained_output/adapters/adapters.safetensors` exists; validation loss decreases in `trained_output/logs/train.log`. If it errors on `--mask-prompt`, upgrade `mlx-lm` or use `--no-mask-prompt`. If out of memory: `--batch-size 2 --max-seq-length 384 --grad-checkpoint` |
 | N-5 | Run steps 6-7 | todo | `trained_output/reports/metrics.json` exists; `invalid_outputs` near 0; `thoughts_grounded_pct` reported |
 | N-6 | Record results in section 6 and fix any bug found in D-8..D-12, then re-mark them `done-verified` | todo | Section 6 filled in; statuses updated |
@@ -246,6 +246,7 @@ Branches are independent unless a dependency is stated. Pick based on results of
 | 2026-11-20 | N-3 | `python run_all.py --skip-training --skip-eval` (M2 Mac, conda `etb-llm`) | steps 1-4 exit 0; 6000 rows; split 4200/900/900; XGBoost accuracy 0.9978, macro-F1 0.9976 | needed `llvm-openmp` from conda-forge for XGBoost; no pandas 3 / sklearn 1.9 breaks |
 | 2026-12-08 | merge | not run | reviewed Parquet generator, notebook, and migration docs merged | no data regenerated; no training or evaluation run |
 | 2026-12-08 | cleanup | `rm` on generated data files | `data/` cleared; only `.gitkeep` files remain | baseline artefacts kept but now stale |
+| 2026-12-08 | 1-4 (30k) | `python run_all.py --skip-training --skip-eval` (M2 Mac, conda `etb-llm`) | steps 1-4 exit 0; 30k rows; split 21000/4500/4500; XGBoost accuracy 0.999, macro-F1 0.999 | 30k config; ~2.5 hr training at 5250 iters |
 | | | | | |
 
 ## 7. Rules for any agent working on this project

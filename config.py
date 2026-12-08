@@ -24,7 +24,7 @@ MLX_DIR = DATA_DIR / "mlx"                      # train/valid/test .jsonl for ml
 
 # Data generation
 SEED = 42
-N_CUSTOMERS = 6000
+N_CUSTOMERS = 30000
 
 # Taxonomy (edit labelling/rules.py together with this list)
 CATEGORIES = [
@@ -39,7 +39,7 @@ SYSTEM_PROMPT = (
 )
 
 # LoRA training (mlx_lm.lora). Lower BATCH / MAX_SEQ if you run out of memory.
-ITERS = 800
+ITERS = 5250
 BATCH = 4
 LORA_LAYERS = 16
 LEARNING_RATE = 1e-4
