@@ -245,6 +245,7 @@ Branches are independent unless a dependency is stated. Pick based on results of
 | 2026-11-20 | N-2 | `python input_model/download_model.py` | downloaded `Qwen2.5-1.5B-Instruct-4bit` (839 MB, 11 files) into `input_model/` | load+generate smoke test passed; base-model output before fine-tuning is expected to be off-format |
 | 2026-11-20 | N-3 | `python run_all.py --skip-training --skip-eval` (M2 Mac, conda `etb-llm`) | steps 1-4 exit 0; 6000 rows; split 4200/900/900; XGBoost accuracy 0.9978, macro-F1 0.9976 | needed `llvm-openmp` from conda-forge for XGBoost; no pandas 3 / sklearn 1.9 breaks |
 | 2026-12-08 | merge | not run | reviewed Parquet generator, notebook, and migration docs merged | no data regenerated; no training or evaluation run |
+| 2026-12-08 | cleanup | `rm` on generated data files | `data/` cleared; only `.gitkeep` files remain | baseline artefacts kept but now stale |
 | | | | | |
 
 ## 7. Rules for any agent working on this project

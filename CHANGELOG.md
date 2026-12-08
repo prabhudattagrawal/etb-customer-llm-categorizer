@@ -12,6 +12,45 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.1.0 — 2026-12-08
+
+Adopted the reviewed generator as canonical and cleared the generated
+datasets.
+
+### Changed
+
+- Reviewed generator retained at `data_generation/generate_data.py`. Key
+  differences from the previous generator:
+  - Six overlapping latent profiles replace six disjoint archetypes, so no
+    profile maps directly to a target label.
+  - Related fields are generated with soft dependencies: spend from
+    transactions and ticket size, utilisation from profile plus spend signal,
+    autopay from repayment habit and salary link, spend trend adjusted by
+    delinquency.
+  - Sampling is bounded and clipped to business ranges, with schema, range,
+    savings/salary, and repayment validation before any write.
+  - Parquet is the only raw output, written atomically via a temporary file.
+  - CLI adds `--seed`; `--n` and `--force` are retained.
+  - Existing raw CSV or Parquet data is preserved unless `--force` is passed.
+  - Fixes old data bugs: `intl_share_pct` could exceed 100 and `spend_6m` could
+    be zero with non-zero transactions.
+- Expected effect under seed 42 at 6,000 rows: Steady Mainstream rises from
+  25.2% to 51.1%; Revolver falls from 20.0% to 7.5%; Dormant from 15.5% to
+  7.0%; Early-Warning from 8.1% to 4.5%. All six classes remain populated.
+
+### Removed
+
+- Cleared generated datasets: `data/raw/customers.csv`,
+  `data/labelled/labelled.csv`, `data/processed/{train,valid,test}.csv`, and
+  `data/mlx/{train,valid,test}.jsonl`. Directory placeholders were kept.
+- Existing XGBoost baseline artefacts in `trained_output/baseline/` were left in
+  place but no longer correspond to any dataset on disk.
+
+### Verified
+
+- Deletion confirmed: only `.gitkeep` files remain under `data/`.
+- No generator run, no data regeneration, no training or evaluation.
+
 ## v1.0.3 — 2026-12-08
 
 Merged the reviewed generator and notebook bundle from
