@@ -28,3 +28,7 @@ trained_output/*
 # Session exports may contain conversation or tool data
 sessions/*
 !sessions/.gitkeep
+
+# Internal agent handoff / migration docs (not for public repo)
+PARQUET_MIGRATION.md
+PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md
