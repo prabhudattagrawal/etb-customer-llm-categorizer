@@ -12,6 +12,54 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.0.3 — 2026-12-08
+
+Merged the reviewed generator and notebook bundle from
+`Downloads/etb_llm_project_with_notebook`.
+
+### Added
+
+- `ETB_LLM_Categoriser.ipynb`: 30-cell walkthrough for data inspection,
+  labelling, split and JSONL checks, baseline metrics, LoRA configuration,
+  evaluation review, and opt-in single-customer inference. All stage switches
+  default to off; the notebook has no stored outputs.
+- `PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md`: agent handoff notes for the
+  Parquet migration (kept alongside `PARQUET_MIGRATION.md`).
+- README section describing the notebook and its opt-in controls.
+
+### Changed
+
+- `data_generation/generate_data.py`: replaced with the reviewed generator.
+  It uses overlapping latent profiles instead of class-like patterns, adds
+  soft feature dependencies, bounds sampling, validates schema and business
+  invariants before writing, supports `--n` and `--seed`, and writes Parquet
+  atomically through a temporary file.
+- Generator now preserves existing raw data when either `customers.parquet` or
+  `customers.csv` is present, so regenerating synthetic Parquet cannot shadow a
+  real CSV dataset. `--force` is still required to overwrite.
+- Generator writes Parquet only; the CSV raw mirror is no longer produced.
+  Labelled and processed stages still write their CSV compatibility mirrors.
+
+### Kept from v1.0.2
+
+- CSV fallback in `labelling/label_data.py` and the corrected newline in its
+  completion message.
+- Cleaned `dataset_prep/build_dataset.py` docstring; the bundle copy repeated an
+  output line and would have reintroduced the duplication.
+
+### Reviewed by
+
+- OpenAI reviewed the generator and notebook bundle.
+
+### Verified
+
+- Python compile check passed for the changed scripts.
+- Generated 240 in-memory customers (40 per profile) and ran the generator's own
+  `validate_dataset`: schema, ranges, savings/salary, and repayment invariants
+  passed. No project data files were written or replaced.
+- Notebook inspected: 30 cells, no execution counts or stored outputs.
+- Training (step 5) and evaluation (steps 6-7) were not run.
+
 ## v1.0.2 — 2026-12-07
 
 Parquet migration reviewed against the update bundle in

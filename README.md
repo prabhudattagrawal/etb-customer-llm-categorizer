@@ -4,6 +4,15 @@ Fine-tunes a small open-source LLM with MLX + LoRA to read a serialized credit c
 customer record and generate **Thoughts** (short rationale) followed by a **Category**.
 Everything runs locally on an M-series Mac (16GB is enough for 1-3B 4-bit models).
 
+## Interactive notebook
+
+Open `ETB_LLM_Categoriser.ipynb` from the repository root for an interactive
+walkthrough: run individual pipeline stages, inspect Parquet/JSONL data,
+visualize distributions and model metrics, review errors, and try a sample
+inference. Stage switches default to off; LoRA training, LLM evaluation, and
+sample inference require explicit opt-in. The notebook calls the existing
+scripts and modules rather than duplicating rules or feature logic.
+
 ## Folders
 
 | Folder | Purpose |

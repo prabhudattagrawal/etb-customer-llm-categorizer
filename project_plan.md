@@ -48,7 +48,7 @@ target_hardware: Apple Silicon Mac (M2, 16GB unified memory), run locally
 | D-1 | Defined approach: serialize rows to text, LoRA fine-tune small LLM to emit rationale + category | done-verified | Design decision, see section 5 |
 | D-2 | Literature/landscape check of LLMs on tabular data | done-verified | See section 8. Searches were limited; not a full survey |
 | D-3 | Local MLX (Apple Silicon) approach chosen instead of Colab/CUDA | done-verified | Decision, constraint C1/C2 |
-| D-4 | Synthetic ETB data generator | done-verified | `data_generation/generate_data.py`; ran in sandbox, writes 6000 rows to `data/raw/customers.csv` |
+| D-4 | Synthetic ETB data generator (reviewed profiles, schema validation, Parquet output) | done-verified | `data_generation/generate_data.py`; original CSV run produced 6000 rows; reviewed version not yet run on new data |
 | D-5 | Labelling rules + rationale facts | done-verified | `labelling/rules.py`, `labelling/label_data.py`; ran, all 6 classes populated |
 | D-6 | Serializer, split (70/15/15 stratified), MLX chat-format JSONL writer | done-verified | `dataset_prep/serialize.py`, `dataset_prep/build_dataset.py`; ran |
 | D-7 | XGBoost baseline | done-verified | `baseline/xgb_baseline.py`; ran in sandbox, about 99.8% accuracy on synthetic test split (expected to be near-perfect, see L3) |
@@ -69,10 +69,12 @@ CHANGELOG.md               dated log of every change and run (keep updated each 
 sessions/                  exported OpenCode session JSON + human-readable session notes
 requirements.txt           mlx-lm, pandas, numpy, scikit-learn, xgboost, huggingface_hub, pyarrow
 README.md                  human quick start
+ETB_LLM_Categoriser.ipynb  interactive notebook: inspect data, plots, metrics, optional inference
 PARQUET_MIGRATION.md       notes on the Parquet-first data format and CSV fallbacks
+PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md  agent handoff notes for the migration
 input_model/               PASTE BASE MODEL HERE (MLX format: config.json + *.safetensors + tokenizer)
   download_model.py        optional: fetches mlx-community/Qwen2.5-1.5B-Instruct-4bit
-data_generation/generate_data.py    step 1 -> data/raw/customers.csv (skips if file exists; --force)
+data_generation/generate_data.py    step 1 -> data/raw/customers.parquet (schema-validated, atomic write)
 labelling/rules.py                  taxonomy rules + rationale facts  (EDIT TAXONOMY HERE)
 labelling/label_data.py             step 2 -> data/labelled/labelled.csv
 dataset_prep/serialize.py           row -> text; target text builder
@@ -90,7 +92,7 @@ trained_output/{adapters,reports,baseline,logs}/   ALL OUTPUTS
 ### 2.2 Pipeline contract
 
 ```
-step 1  python data_generation/generate_data.py    -> data/raw/customers.parquet (+ CSV mirror)
+step 1  python data_generation/generate_data.py    -> data/raw/customers.parquet (skips existing raw data; --force; --n/--seed)
 step 2  python labelling/label_data.py             -> data/labelled/labelled.parquet (+ CSV mirror; reads raw Parquet, CSV fallback)
 step 3  python dataset_prep/build_dataset.py       -> data/mlx/{train,valid,test}.jsonl, data/processed/{train,valid,test}.parquet (+ CSV exports)
 step 4  python baseline/xgb_baseline.py            -> trained_output/baseline/{xgb_model.json,metrics.json,test_predictions.csv}
@@ -242,6 +244,7 @@ Branches are independent unless a dependency is stated. Pick based on results of
 | 2026-11-20 | N-1 | `conda create -n etb-llm python=3.12 -y && pip install -r requirements.txt` (M2 Mac) | python 3.12.16; `mlx-lm 0.32.2`, `mlx 0.32.4`, `xgboost 3.4.1`; Metal available; `--mask-prompt` and `--grad-checkpoint` present | conda at `~/miniconda3` (not on PATH in non-interactive shells); earlier 3.9 `.venv` deleted |
 | 2026-11-20 | N-2 | `python input_model/download_model.py` | downloaded `Qwen2.5-1.5B-Instruct-4bit` (839 MB, 11 files) into `input_model/` | load+generate smoke test passed; base-model output before fine-tuning is expected to be off-format |
 | 2026-11-20 | N-3 | `python run_all.py --skip-training --skip-eval` (M2 Mac, conda `etb-llm`) | steps 1-4 exit 0; 6000 rows; split 4200/900/900; XGBoost accuracy 0.9978, macro-F1 0.9976 | needed `llvm-openmp` from conda-forge for XGBoost; no pandas 3 / sklearn 1.9 breaks |
+| 2026-12-08 | merge | not run | reviewed Parquet generator, notebook, and migration docs merged | no data regenerated; no training or evaluation run |
 | | | | | |
 
 ## 7. Rules for any agent working on this project
