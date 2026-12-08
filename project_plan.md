@@ -4,7 +4,7 @@ title: Fine-tuning a small open-source LLM to categorise credit card ETB custome
 doc_version: 1.0
 last_updated: 2026-12-08
 owner_role: data scientist (credit risk), single user
-status: pipeline steps 1-4 verified at 30k rows on M2 Mac; MLX step 5 (LoRA training) ready to run
+status: pipeline steps 1-4 verified at 30k rows on M2 Mac; narration layer added (v1.2.0); MLX step 5 (LoRA training) ready to run
 repo_root: etb_llm_project/
 primary_language: python3
 target_hardware: Apple Silicon Mac (M2, 16GB unified memory), run locally
@@ -31,6 +31,10 @@ Fine-tune a small open-source LLM (LoRA, MLX) to read a serialized credit card E
 6. evaluate.py          → trained_output/reports/
 7. show_examples.py     → prints sample predictions
 ```
+
+## Architecture
+- **Research path**: LLM decides category and writes the rationale; XGBoost is the benchmark.
+- **Production path (v1.2.0)**: XGBoost decides, `inference/narration_layer.py` writes a deterministic rationale, `inference/hybrid_predictor.py` escalates only low-confidence rows to the LLM. Both paths emit the same `Thoughts:/Category:` contract.
 
 ## Current status
 | Step | Status | Notes |
