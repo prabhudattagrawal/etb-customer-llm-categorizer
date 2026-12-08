@@ -59,6 +59,7 @@ class NarrationLayer:
         probs = self.model.predict_proba(X)[0]
         pred_idx = np.argmax(probs)
         category = self.label_encoder.inverse_transform([pred_idx])[0]
+        # Return probs in the label_encoder's class order (alphabetical, matching XGBoost training)
         return category, probs
 
     def get_top_features(self, customer: pd.Series, top_n: int = 3) -> list[tuple[str, float]]:
@@ -165,7 +166,7 @@ class NarrationLayer:
             "rationale": "; ".join(rationale_parts) + ".",
             "top_features": [{"feature": f, "contribution": round(float(c), 4)} for f, c in top_features],
             "probabilities": {
-                cat: round(float(p), 4) for cat, p in zip(config.CATEGORIES, probs)
+                str(cat): round(float(p), 4) for cat, p in zip(self.label_encoder.classes_, probs)
             },
         }
 
