@@ -12,6 +12,56 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.2.0 — 2026-12-08
+
+Added the XGBoost narration layer (production architecture: XGBoost decides,
+templates/LLM explain).
+
+### Added
+
+- `inference/narration_layer.py`: `NarrationLayer` loads the XGBoost baseline,
+  predicts category + class probabilities, ranks top contributing features, and
+  builds a deterministic rationale from the labelling rules per category.
+  Provides `format_thoughts()` so output matches the LLM's
+  `Thoughts: ... Category: ...` contract.
+- `inference/hybrid_predictor.py`: `HybridPredictor` runs XGBoost first and
+  calls the LLM only when confidence < `llm_threshold` (default 0.70). On
+  agreement it keeps the LLM rationale; on disagreement it flags the record for
+  review and preserves both outputs. Falls back to XGBoost-only if the LLM or
+  adapter is unavailable.
+- `README.md`: new "Production architecture: XGBoost narration layer" section
+  with component table and rationale.
+
+### Changed
+
+- Rationale/top-feature payloads are plain Python floats, so results serialize
+  to JSON directly.
+
+### Verified
+
+- `python inference/narration_layer.py`: sample customer → Affluent Transactor
+  at 100% confidence with rule-grounded rationale.
+- `python inference/hybrid_predictor.py`: high-confidence row stays XGBoost-only
+  (LLM not loaded).
+- Adversarial sample (2 DPD, 88% utilisation, -30% trend) → Early-Warning at
+  99.9% confidence with all three signals cited in the rationale.
+- `HybridPredictor.predict` output round-trips through `json.dumps`.
+
+## v1.1.2 — 2026-12-08
+
+Housekeeping: split the plan and kept internal docs out of the public repo.
+
+### Changed
+
+- `project_plan.md`: rewritten as a brief public summary; the detailed working
+  plan now lives in local-only `project_plan_agent.md`.
+- `.gitignore`: excludes `PARQUET_MIGRATION.md`,
+  `PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md`, and `project_plan_agent.md`.
+
+### Removed
+
+- `PARQUET_MIGRATION.md` untracked from git (file kept locally).
+
 ## v1.1.1 — 2026-12-08
 
 Configured 30,000 synthetic customers and ran pipeline steps 1–4.

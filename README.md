@@ -2,6 +2,8 @@
 
 Fine-tunes a small open-source LLM with MLX + LoRA to read a serialized credit card ETB
 customer record and generate **Thoughts** (short rationale) followed by a **Category**.
+Also includes an **XGBoost narration layer** for production: XGBoost drives decisions,
+LLM (or deterministic templates) provides rationale only when needed.
 Everything runs locally on an M-series Mac (16GB is enough for 1-3B 4-bit models).
 
 ## Interactive notebook
@@ -71,6 +73,37 @@ cash_adv_6m, emi_active, dpd_12m`
 
 Then edit `labelling/rules.py` and `CATEGORIES` in `config.py` to your taxonomy, or replace
 the rules with labels from clustering / expert review. Use masked data only, on approved machines.
+
+## Production architecture: XGBoost narration layer
+
+For production use, the recommended path is **XGBoost as the decision-maker** with
+narrative rationale generated only when needed:
+
+```python
+from inference.narration_layer import NarrationLayer
+from inference.hybrid_predictor import HybridPredictor
+
+# XGBoost only (fast, deterministic, no LLM required)
+narrator = NarrationLayer()
+result = narrator.narrate(customer_dict)
+print(result["category"], result["confidence"], result["rationale"])
+
+# Hybrid: XGBoost primary + LLM for uncertain cases
+predictor = HybridPredictor(llm_threshold=0.7)
+result = predictor.predict(customer_dict, use_llm_if_uncertain=True)
+```
+
+| Component | Role | When to use |
+|-----------|------|-------------|
+| `NarrationLayer` | XGBoost + template rationale | Production, high-volume, compliance-friendly |
+| `HybridPredictor` | XGBoost + LLM fallback | Ambiguous cases, human-in-the-loop review |
+| `train_lora.py` + `evaluate.py` | Pure LLM approach | Research, rationale quality comparison |
+
+**Why this architecture:**
+- XGBoost is near-perfect on this tabular data (99.9% synthetic accuracy)
+- Templates give factually correct rationales grounded in feature values
+- LLM is used selectively where XGBoost confidence is low (<70%)
+- No LLM dependency for routine predictions
 
 ## Other models
 
