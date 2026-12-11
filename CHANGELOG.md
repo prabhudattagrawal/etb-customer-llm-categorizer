@@ -9,10 +9,122 @@ straight to a new minor line (`v1.0.x` -> `v1.1.0`). The major number stays at
 `1` until a project-level milestone is declared.
 
 Do not rewrite existing entries; add a new one above. Use the `Added`,
-`Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
-alongside `project_plan.md`.
+`Changed`, `Fixed`, and `Verified` headings where they apply. Attribution belongs
+only in the version heading. Use `Prabhudatt` for user-requested or user-made
+changes, `Copilot Fusion` for Copilot Fusion changes, and `OpenAI ChatGPT` for
+other assistant-made changes. Update this file alongside `project_plan_agent.md`;
+leave `project_plan.md` unchanged unless explicitly requested.
 
-## v1.3.0 — 2026-12-11
+## v1.3.7 — 2026-12-12 — Prabhudatt
+
+Reduced vertical spacing between the workflow diagram's main and lower rows.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: moved the research and production lanes upward,
+  repositioned their labels, and raised connector bends to keep the layout aligned.
+
+### Verified
+
+- Rendered and visually checked the updated workflow diagram.
+
+## v1.3.6 — 2026-12-12 — Prabhudatt
+
+Refined the workflow diagram for cleaner alignment and clearer paths.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: aligned equal-sized process cards, separated
+  optional research and production lanes, and routed connectors without
+  overlaps.
+
+### Verified
+
+- Rendered and visually checked the diagram in the `etb-llm` kernel.
+
+## v1.3.5 — 2026-12-11 — Prabhudatt
+
+Ran pipeline stages 1–4 using the notebook's 15,000-row, seed-42 settings.
+
+### Generated
+
+- 15,000 raw synthetic customers and 15,000 rule-labelled rows.
+- Stratified train/validation/test datasets with 10,500 / 2,250 / 2,250 rows.
+- XGBoost baseline model, metrics, and 2,250 test predictions.
+
+### Verified
+
+- XGBoost accuracy 0.9978 and macro-F1 0.9971 on the synthetic test split.
+- Executed and saved notebook cells through section 4 with the local `etb-llm`
+  kernel after the VS Code notebook execution tool was unavailable.
+
+## v1.3.4 — 2026-12-11 — Prabhudatt
+
+Set `project_plan_agent.md` as the working plan and restored the public plan to
+its original state.
+
+### Changed
+
+- `project_plan_agent.md`: records the notebook EDA updates and directs future
+  project-plan updates to this internal file.
+- `CHANGELOG.md`: points future plan updates to `project_plan_agent.md`.
+
+### Reverted
+
+- `project_plan.md`: restored the prior public-summary content.
+
+## v1.3.3 — 2026-12-11 — Prabhudatt
+
+Separated the raw-data EDA into focused cells and aligned their chart styling
+with the reference notebook.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: split numeric distributions, categorical/binary
+  distributions, and numeric-feature correlations into three cells. Applied a
+  consistent muted palette, subtle gridlines, clean axes, readable labels, and
+  percentile-clipped numeric histograms for display.
+
+### Verified
+
+- Notebook JSON parses successfully; the three EDA cells compile and render
+  against sample data.
+
+## v1.3.2 — 2026-12-11 — Prabhudatt
+
+Added visual explanations for the notebook workflow and model diagnostics.
+
+### Added
+
+- `ETB_LLM_Categoriser.ipynb`: pipeline flowchart, numeric-feature correlation
+  heatmap, categorical-feature distributions, train/validation/test
+  category-balance chart, row-normalized confusion-matrix charts for XGBoost and
+  LLM predictions, and a metric comparison chart with a test-subset caveat.
+
+### Verified
+
+- Notebook JSON parses successfully; visualization cells are read-only and do
+  not run pipeline stages.
+
+## v1.3.1 — 2026-12-11 — Prabhudatt
+
+Updated the notebook control-panel configuration and refreshed saved notebook
+outputs.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: changed the control-panel default
+  `N_CUSTOMERS` from `30000` to `15000`.
+- Saved the read-only environment, settings, stage-selection, and existing-data
+  inspection outputs in the notebook.
+
+### Verified
+
+- Read-only stage run selected no pipeline stages.
+- Settings inspection reported the existing raw dataset has `30,000` rows while
+  `N_CUSTOMERS` is set to `15,000`, with `REGENERATE_RAW=False`.
+
+## v1.3.0 — 2026-12-11 — Copilot Fusion
 
 Made the notebook the single control surface for all data and stages.
 
