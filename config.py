@@ -1,5 +1,26 @@
-"""Central settings. Every script imports paths and parameters from here."""
+"""Central settings. Every script imports paths and parameters from here.
+
+Values can be overridden with environment variables (prefix ``ETB_``) so the
+notebook can drive every stage without editing this file. Command-line flags
+still win where a script exposes them.
+"""
+import os
 from pathlib import Path
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,8 +44,8 @@ PROCESSED_DIR = DATA_DIR / "processed"
 MLX_DIR = DATA_DIR / "mlx"                      # train/valid/test .jsonl for mlx_lm.lora
 
 # Data generation
-SEED = 42
-N_CUSTOMERS = 30000
+SEED = _env_int("ETB_SEED", 42)
+N_CUSTOMERS = _env_int("ETB_N_CUSTOMERS", 30000)
 
 # Taxonomy (edit labelling/rules.py together with this list)
 CATEGORIES = [
@@ -39,15 +60,15 @@ SYSTEM_PROMPT = (
 )
 
 # LoRA training (mlx_lm.lora). Lower BATCH / MAX_SEQ if you run out of memory.
-ITERS = 5250
-BATCH = 4
-LORA_LAYERS = 16
-LEARNING_RATE = 1e-4
-MAX_SEQ = 512
+ITERS = _env_int("ETB_ITERS", 5250)
+BATCH = _env_int("ETB_BATCH", 4)
+LORA_LAYERS = _env_int("ETB_LORA_LAYERS", 16)
+LEARNING_RATE = _env_float("ETB_LEARNING_RATE", 1e-4)
+MAX_SEQ = _env_int("ETB_MAX_SEQ", 512)
 
 # Evaluation
-N_EVAL = 200            # number of test rows the LLM generates for
-MAX_NEW_TOKENS = 120
+N_EVAL = _env_int("ETB_N_EVAL", 200)            # number of test rows the LLM generates for
+MAX_NEW_TOKENS = _env_int("ETB_MAX_NEW_TOKENS", 120)
 
 
 def ensure_dirs():

@@ -5,3 +5,7 @@ scikit-learn
 xgboost
 huggingface_hub
 pyarrow
+# Notebook-first workflow (run every stage from ETB_LLM_Categoriser.ipynb)
+jupyterlab
+ipykernel
+matplotlib

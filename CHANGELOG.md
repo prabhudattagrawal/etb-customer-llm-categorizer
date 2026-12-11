@@ -12,6 +12,74 @@ Do not rewrite existing entries; add a new one above. Use the `Added`,
 `Changed`, `Fixed`, and `Verified` headings where they apply. Update this file
 alongside `project_plan.md`.
 
+## v1.3.0 — 2026-12-11
+
+Made the notebook the single control surface for all data and stages.
+
+### Added
+
+- `ETB_LLM_Categoriser.ipynb`: **Section 0 control panel** with editable
+  `N_CUSTOMERS`, `SEED`, `REGENERATE_RAW`, optional `MODEL_DIR_OVERRIDE`, all
+  `RUN_*` stage switches, LoRA hyperparameters, `OOM_FALLBACK`, `N_EVAL`, and
+  inference toggles.
+- Notebook cells **Apply settings** and **Run selected stages** execute steps
+  1–6 in order via the existing scripts, with skip lines for disabled stages.
+- `config.py`: every tunable now accepts an `ETB_*` environment override
+  (`ETB_N_CUSTOMERS`, `ETB_SEED`, `ETB_ITERS`, `ETB_BATCH`, `ETB_LORA_LAYERS`,
+  `ETB_LEARNING_RATE`, `ETB_MAX_SEQ`, `ETB_N_EVAL`, `ETB_MAX_NEW_TOKENS`).
+  Defaults and CLI flags are unchanged.
+- `requirements.txt`: added `jupyterlab`, `ipykernel`, `matplotlib` for the
+  notebook-first workflow.
+- Environment cell reports missing notebook dependencies and the Apple Silicon
+  check; README documents the VS Code kernel workflow.
+
+### Changed
+
+- Inference sections now read the control panel flags (`globals().get(...)`)
+  instead of redefining them, so `RUN_NARRATION_LAYER`,
+  `RUN_HYBRID_PREDICTOR`, and `RUN_SAMPLE_LLM` have exactly one source of truth.
+- `HybridPredictor` demo uses `LLM_CONFIDENCE_THRESHOLD` from the control panel.
+
+### Verified
+
+- Headless execution of the full notebook (`nbconvert`, etb-llm kernel):
+  zero errors in read-only mode on the 30k dataset.
+- End-to-end execution on a disposable 200-row copy with steps 1–4 enabled:
+  generated 200 rows, labelled 200, split 140/30/30, trained XGBoost, and
+  narrated a sample successfully.
+- `ETB_N_CUSTOMERS=123 ETB_SEED=7 ETB_ITERS=99` overrides resolve in `config`.
+
+## v1.2.3 — 2026-12-11
+
+Renumbered notebook sections after adding production inference.
+
+### Changed
+
+- Sections now run 7 (examples), 8 (production inference), 9 (pure LLM),
+  10 (results snapshot), removing the duplicate `## 7` heading.
+
+## v1.2.2 — 2026-12-09
+
+Fixed probability ordering in the narration layer and surfaced it in the
+notebook.
+
+### Fixed
+
+- `NarrationLayer` now maps class probabilities using
+  `LabelEncoder.classes_` (alphabetical, matching XGBoost training) instead of
+  `config.CATEGORIES`, so `confidence` and the reported probabilities agree.
+
+### Added
+
+- Notebook sections for `NarrationLayer` (runs by default) and
+  `HybridPredictor` (opt-in), plus a pure-LLM research section.
+
+## v1.2.1 — 2026-12-08
+
+Documented the research vs production architecture in `project_plan.md`
+(LLM decides in research; XGBoost decides with narration/hybrid escalation in
+production).
+
 ## v1.2.0 — 2026-12-08
 
 Added the XGBoost narration layer (production architecture: XGBoost decides,

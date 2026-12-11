@@ -8,12 +8,28 @@ Everything runs locally on an M-series Mac (16GB is enough for 1-3B 4-bit models
 
 ## Interactive notebook
 
-Open `ETB_LLM_Categoriser.ipynb` from the repository root for an interactive
-walkthrough: run individual pipeline stages, inspect Parquet/JSONL data,
-visualize distributions and model metrics, review errors, and try a sample
-inference. Stage switches default to off; LoRA training, LLM evaluation, and
-sample inference require explicit opt-in. The notebook calls the existing
-scripts and modules rather than duplicating rules or feature logic.
+`ETB_LLM_Categoriser.ipynb` is the **single control surface**: configure and run
+every stage, then inspect each output, without touching a terminal or editing
+Python files.
+
+### Run it in VS Code
+
+1. `pip install -r requirements.txt` (installs `ipykernel`, `jupyterlab`,
+   `matplotlib` alongside the project dependencies).
+2. Open `ETB_LLM_Categoriser.ipynb` in VS Code and pick the **etb-llm**
+   interpreter as the kernel (top-right kernel picker).
+3. Go to **Section 0 — Control panel** and edit the settings cell:
+   `N_CUSTOMERS`, `SEED`, `REGENERATE_RAW`, the `RUN_*` stage switches, and the
+   LoRA/evaluation parameters.
+4. Run **Apply settings**, then **Run selected stages**. Disabled stages print a
+   skip line, so read-only inspection is the default.
+5. Continue down the notebook: sections 1–10 load and visualize whatever the
+   stages produced.
+
+The stages call the same scripts as the CLI, so outputs are identical. Every
+setting is mirrored to `ETB_*` environment variables, which `config.py` reads;
+command-line flags still work and still win. Training and evaluation default to
+off because they are long-running; everything else runs in seconds.
 
 ## Folders
 
