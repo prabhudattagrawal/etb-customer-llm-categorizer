@@ -15,6 +15,28 @@ changes, `Copilot Fusion` for Copilot Fusion changes, and `OpenAI ChatGPT` for
 other assistant-made changes. Update this file alongside `project_plan_agent.md`;
 leave `project_plan.md` unchanged unless explicitly requested.
 
+## v1.3.8 — 2026-12-12 — Prabhudatt
+
+Committed the pending notebook work and reconciled the documented dataset size
+with the actual 15,000-row dataset.
+
+### Changed
+
+- `config.py`: default `N_CUSTOMERS` is now `15000` (env override still wins).
+- `README.md`: quick start and current defaults describe 15,000 customers and
+  ≈2 epochs on 10,500 train examples; epoch note corrected (5,250 iters × 4 =
+  21k examples).
+- `project_plan.md`: status, pipeline heading, status table, and key parameters
+  now say 15k (10.5k/2.25k/2.25k split, XGBoost 0.998 accuracy); `last_updated`
+  advanced to 2026-12-12.
+
+### Verified
+
+- Actual artifacts: raw/labelled 15,000 rows; splits 10,500/2,250/2,250;
+  baseline accuracy 0.9978, macro-F1 0.9971.
+- Pending v1.3.1–v1.3.7 notebook/CHANGELOG changes committed together and tagged
+  `v1.3.7`.
+
 ## v1.3.7 — 2026-12-12 — Prabhudatt
 
 Reduced vertical spacing between the workflow diagram's main and lower rows.

@@ -2,9 +2,9 @@
 project: etb-llm-categoriser
 title: Fine-tuning a small open-source LLM to categorise credit card ETB customers
 doc_version: 1.0
-last_updated: 2026-12-08
+last_updated: 2026-12-12
 owner_role: data scientist (credit risk), single user
-status: pipeline steps 1-4 verified at 30k rows on M2 Mac; narration layer added (v1.2.0); notebook control panel drives every stage (v1.3.0); MLX step 5 (LoRA training) ready to run
+status: pipeline steps 1-4 verified at 15k rows on M2 Mac; narration layer added (v1.2.0); notebook control panel and visuals (v1.3.7); MLX step 5 (LoRA training) ready to run
 repo_root: etb_llm_project/
 primary_language: python3
 target_hardware: Apple Silicon Mac (M2, 16GB unified memory), run locally
@@ -21,13 +21,13 @@ Fine-tune a small open-source LLM (LoRA, MLX) to read a serialized credit card E
 - **Data privacy**: Real customer data stays on approved local machines, masked.
 - **Modular steps**: One `.py` per pipeline stage; `input_model/` for base model, `trained_output/` for all artefacts.
 
-## Pipeline (30k synthetic customers)
+## Pipeline (15k synthetic customers)
 ```
 1. generate_data.py     → data/raw/customers.parquet
 2. label_data.py        → data/labelled/labelled.parquet (+ CSV mirror)
 3. build_dataset.py     → data/mlx/{train,valid,test}.jsonl, data/processed/*.parquet (+ CSV)
 4. xgb_baseline.py      → trained_output/baseline/
-5. train_lora.py        → trained_output/adapters/  (5,250 iters, ~1 epoch, ~2.5 hr)
+5. train_lora.py        → trained_output/adapters/  (5,250 iters ≈ 2 epochs, ~2.5 hr)
 6. evaluate.py          → trained_output/reports/
 7. show_examples.py     → prints sample predictions
 ```
@@ -40,13 +40,13 @@ Fine-tune a small open-source LLM (LoRA, MLX) to read a serialized credit card E
 ## Current status
 | Step | Status | Notes |
 |------|--------|-------|
-| 1–4 (30k) | done-verified | 30k rows, split 21k/4.5k/4.5k, XGBoost 0.999 accuracy (synthetic) |
+| 1–4 (15k) | done-verified | 15k rows, split 10.5k/2.25k/2.25k, XGBoost 0.998 accuracy (synthetic) |
 | 5 LoRA training | todo | Run `python training/train_lora.py` |
 | 6–7 Eval | todo | After training |
 | Real data / taxonomy | blocked | Requires user input (Q-1, Q-2) |
 
 ## Key parameters (`config.py`)
-`N_CUSTOMERS=30000`, `ITERS=5250`, `BATCH=4`, `MAX_SEQ=512`, `LR=1e-4`, `LORA_LAYERS=16`
+`N_CUSTOMERS=15000`, `ITERS=5250`, `BATCH=4`, `MAX_SEQ=512`, `LR=1e-4`, `LORA_LAYERS=16`
 Base model: `mlx-community/Qwen2.5-1.5B-Instruct-4bit`
 
 ## Quick start

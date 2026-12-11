@@ -45,7 +45,7 @@ MLX_DIR = DATA_DIR / "mlx"                      # train/valid/test .jsonl for ml
 
 # Data generation
 SEED = _env_int("ETB_SEED", 42)
-N_CUSTOMERS = _env_int("ETB_N_CUSTOMERS", 30000)
+N_CUSTOMERS = _env_int("ETB_N_CUSTOMERS", 15000)
 
 # Taxonomy (edit labelling/rules.py together with this list)
 CATEGORIES = [

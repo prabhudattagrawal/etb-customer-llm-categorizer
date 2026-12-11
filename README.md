@@ -58,9 +58,9 @@ pip install -r requirements.txt
 # get a model into input_model/ (or paste your own folder there)
 python input_model/download_model.py                 # Qwen2.5-1.5B-Instruct-4bit (~0.9GB)
 
-python run_all.py                                    # all steps (30k customers, ~1 epoch training)
+python run_all.py                                    # all steps (15k customers, ~1 epoch training)
 # or one step at a time:
-python data_generation/generate_data.py              # 30k customers -> data/raw/customers.parquet
+python data_generation/generate_data.py              # 15k customers -> data/raw/customers.parquet
 python labelling/label_data.py
 python dataset_prep/build_dataset.py
 python baseline/xgb_baseline.py
@@ -73,8 +73,8 @@ python inference/predict.py
 `python run_all.py --skip-training --skip-eval` runs only the data and baseline steps
 (works on any machine, no MLX needed).
 
-**Current defaults (config.py):** 30,000 synthetic customers; LoRA training 5,250 iterations
-(~1 epoch on 21k train examples), batch size 4, max sequence length 512.
+**Current defaults (config.py):** 15,000 synthetic customers; LoRA training 5,250 iterations
+(≈2 epochs on 10.5k train examples), batch size 4, max sequence length 512.
 
 ## Using your own data
 
