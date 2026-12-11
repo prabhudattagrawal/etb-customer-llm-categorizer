@@ -45,9 +45,11 @@ def main():
             f"num-layers ({args.num_layers}) must not exceed the model's hidden layer count ({layer_count})."
         )
     model.config.use_cache = False
+    gradient_checkpointing_kwargs = {"use_reentrant": False} if args.grad_checkpoint else None
     model = prepare_model_for_kbit_training(
         model,
         use_gradient_checkpointing=args.grad_checkpoint,
+        gradient_checkpointing_kwargs=gradient_checkpointing_kwargs,
     )
     model = get_peft_model(
         model,
@@ -130,6 +132,7 @@ def main():
         bf16=torch.cuda.is_bf16_supported(),
         fp16=not torch.cuda.is_bf16_supported(),
         gradient_checkpointing=args.grad_checkpoint,
+        gradient_checkpointing_kwargs=gradient_checkpointing_kwargs,
         optim="paged_adamw_8bit",
         dataloader_pin_memory=True,
     )

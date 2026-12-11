@@ -5,6 +5,21 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.18 — 2026-12-12 — OpenAI ChatGPT
+
+Fixed QLoRA training failure with gradient checkpointing.
+
+### Changed
+
+- Uses non-reentrant gradient checkpointing consistently in PEFT model
+  preparation and Transformers Trainer to preserve adapter gradients.
+
+### Verified
+
+- A focused training-setup test checks both APIs receive the non-reentrant
+  setting; QLoRA and Colab unit tests pass.
+- No live Colab GPU training was run.
+
 ## v1.3.17 — 2026-12-12 — OpenAI ChatGPT
 
 Fixed Colab setup for fresh remote runtimes.
