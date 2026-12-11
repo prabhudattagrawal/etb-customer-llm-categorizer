@@ -1,7 +1,8 @@
 """Step 6: generate Thoughts + Category for held-out customers and score them.
 
-Outputs (trained_output/reports/): metrics.json, eval_predictions.csv,
-classification_report.txt, confusion_matrix.csv
+Outputs (trained_output/reports/ by default): metrics.json,
+eval_predictions.csv, classification_report.txt, confusion_matrix.csv.
+Use --adapter-path and --output-dir for model-specific runs.
 """
 import argparse
 import json
@@ -21,23 +22,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=None)
     ap.add_argument("--n", type=int, default=config.N_EVAL)
+    ap.add_argument("--adapter-path", type=Path, default=config.ADAPTER_DIR)
+    ap.add_argument("--output-dir", type=Path, default=config.REPORT_DIR)
     args = ap.parse_args()
 
     from mlx_lm import load, generate
 
     config.ensure_dirs()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
     test_parquet = config.PROCESSED_DIR / "test.parquet"
     test_csv = config.PROCESSED_DIR / "test.csv"
     if not test_parquet.exists() and not test_csv.exists():
         raise SystemExit("Run dataset_prep/build_dataset.py first.")
-    if not (config.ADAPTER_DIR / "adapters.safetensors").exists():
-        raise SystemExit("No trained adapter in trained_output/adapters/. Run training/train_lora.py first.")
+    if not (args.adapter_path / "adapters.safetensors").exists():
+        raise SystemExit(f"No trained adapter in {args.adapter_path}. Run training/train_lora.py first.")
 
     # Prefer Parquet; retain CSV fallback for existing project outputs.
     test = pd.read_parquet(test_parquet, engine="pyarrow") if test_parquet.exists() else pd.read_csv(test_csv)
     ev = test.sample(min(args.n, len(test)), random_state=config.SEED).copy()
 
-    model, tok = load(str(config.find_model_path(args.model)), adapter_path=str(config.ADAPTER_DIR))
+    model, tok = load(str(config.find_model_path(args.model)), adapter_path=str(args.adapter_path))
 
     def ask(record_text):
         msgs = [{"role": "system", "content": config.SYSTEM_PROMPT},
@@ -73,13 +77,13 @@ def main():
     cm = pd.DataFrame(confusion_matrix(ev["category"], ev["llm_pred"], labels=labels), index=labels, columns=labels)
     report = classification_report(ev["category"], ev["llm_pred"], zero_division=0)
 
-    ev.to_csv(config.REPORT_DIR / "eval_predictions.csv", index=False)
-    cm.to_csv(config.REPORT_DIR / "confusion_matrix.csv")
-    (config.REPORT_DIR / "classification_report.txt").write_text(report)
-    (config.REPORT_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    ev.to_csv(args.output_dir / "eval_predictions.csv", index=False)
+    cm.to_csv(args.output_dir / "confusion_matrix.csv")
+    (args.output_dir / "classification_report.txt").write_text(report)
+    (args.output_dir / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
     print(json.dumps(metrics, indent=2)); print(); print(report); print(cm)
-    print(f"\nSaved -> {config.REPORT_DIR}")
+    print(f"\nSaved -> {args.output_dir}")
 
 
 if __name__ == "__main__":

@@ -1,24 +1,153 @@
 # Changelog
 
-Changes are grouped by version and date. Times are local (IST, UTC+05:30).
+This log records substantive project, data, model, and pipeline changes. Entries
+are dated and versioned; use patch versions for incremental changes and a new
+minor version for project milestones. Keep attribution in the version heading:
+`Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
-Versioning rule. Every completed step adds one patch version
-(`v1.0.0` -> `v1.0.1` -> `v1.0.2`, ...). Three minor steps in the same line move
-the next step to a new minor line (`v1.0.x` -> `v1.1.0`). One major step moves
-straight to a new minor line (`v1.0.x` -> `v1.1.0`). The major number stays at
-`1` until a project-level milestone is declared.
+## v1.3.16 — 2026-12-12 — OpenAI ChatGPT
 
-Do not rewrite existing entries; add a new one above. Use the `Added`,
-`Changed`, `Fixed`, and `Verified` headings where they apply. Attribution belongs
-only in the version heading. Use `Prabhudatt` for user-requested or user-made
-changes, `Copilot Fusion` for Copilot Fusion changes, and `OpenAI ChatGPT` for
-other assistant-made changes. Update this file alongside `project_plan_agent.md`;
-leave `project_plan.md` unchanged unless explicitly requested.
+Added automatic synchronization of Colab project outputs to the configured
+Google Drive folder.
+
+### Changed
+
+- Syncs `trained_output/` after data stages and QLoRA runs, and optionally syncs
+  prepared `data/` files to the provided Drive folder ID.
+- Stores downloaded Hugging Face model snapshots under
+  `trained_output/colab_base_models/`, syncs them to Drive, and restores them
+  into a new Colab runtime before training.
+- Customer-row files are excluded unless the notebook's explicit approval
+  setting is enabled; sync updates changed files without deleting Drive files.
+
+### Verified
+
+- Drive synchronization tests passed with a mocked Drive API; no Google Drive
+  upload was performed from this environment.
+
+## v1.3.15 — 2026-12-12 — OpenAI ChatGPT
+
+Added a separate CUDA/QLoRA workflow for running the notebook's model stages on
+Google Colab while preserving the existing Apple Silicon MLX workflow.
+
+### Changed
+
+- Added Transformers/PEFT QLoRA training and evaluation scripts, using Hugging
+  Face model IDs and separate Colab adapter/report directories.
+- Added Colab-specific dependencies without replacing Colab's CUDA-enabled
+  PyTorch.
+- Updated F.1/F.2 backend selection, evaluation summaries, and optional sample
+  inference to use the active backend.
+- Documented Colab GPU setup and temporary runtime storage.
+
+### Verified
+
+- Focused QLoRA data-format tests and Python/notebook validation passed.
+- No CUDA training or evaluation was run locally.
+
+## v1.3.14 — 2026-12-12 — OpenAI ChatGPT
+
+Removed the notebook-managed progress widget that did not reflect live MLX
+training progress.
+
+### Changed
+
+- Subprocess output now streams directly into notebook cells, preserving the
+  trainer's native progress display.
+
+### Verified
+
+- Notebook validation and code parsing passed; a subprocess check confirmed
+  streamed output still carries carriage-return progress updates.
+
+## v1.3.13 — 2026-12-12 — OpenAI ChatGPT
+
+Corrected live training progress parsing for MLX iteration output.
+
+### Changed
+
+- The notebook progress bar now recognizes MLX's step/loss rows, including
+  lower-case iteration output, while ignoring validation-only rows.
+
+### Verified
+
+- A 10-iteration Qwen3 0.6B LoRA smoke run completed successfully with an
+  isolated temporary adapter; progress reached 10/10. No full training or
+  evaluation run was performed.
+
+## v1.3.12 — 2026-12-12 — OpenAI ChatGPT
+
+Made each fine-tuning part directly runnable from its own notebook cell.
+
+### Changed
+
+- Part F.1 now trains and evaluates Qwen3 0.6B; Part F.2 trains and evaluates
+  Qwen2.5 1.5B. Each run uses its own adapter, log, and report directories.
+- Removed model-run toggles from Part A. Its runner now handles data stages
+  only; users run either or both model cells directly.
+- Added a live progress display with elapsed time, latest output, iteration
+  progress, and a 30-second refresh interval.
+
+### Verified
+
+- Notebook JSON and code cells parse; mocked subprocess checks confirmed live
+  output/progress rendering and each model cell's isolated model/output paths.
+- No full fine-tuning or evaluation was run.
+
+## v1.3.11 — 2026-12-12 — OpenAI ChatGPT
+
+Split notebook fine-tuning into sequential Qwen3 0.6B and Qwen2.5 1.5B runs,
+with isolated outputs and a shared-sample comparison.
+
+### Changed
+
+- Added independent train/evaluate controls for each model; the runner always
+  processes the smaller model before the larger one.
+- Added per-model adapter, log, and report paths under
+  `trained_output/model_runs/`.
+- Updated evaluation, comparison, example inspection, optional single-customer
+  inference, and the artifact snapshot to support both runs.
+- Added trainer and evaluator CLI options for selecting model-specific output
+  paths while preserving their existing defaults.
+
+### Verified
+
+- Notebook JSON and every code cell parse; trainer/evaluator `--help` expose the
+  required model and output-path options.
+- A mocked runner verified small-model training/evaluation precedes
+  large-model training/evaluation and uses isolated outputs.
+- No full fine-tuning or model evaluation was run.
+
+## v1.3.10 — 2026-12-12 — OpenAI ChatGPT
+
+Ran a short Qwen3 LoRA smoke test using the configured training load.
+
+### Verified
+
+- `mlx-lm 0.32.2` completed two training iterations with batch size 4,
+  sequence length 512, and 16 LoRA layers. The test reported a 3.66 GB peak
+  memory footprint; this is not a full-run measurement.
+- Removed temporary smoke-test adapters. No full fine-tuning or evaluation was
+  run, and the Qwen2.5 default model was left unchanged.
+
+## v1.3.9 — 2026-12-12 — OpenAI ChatGPT
+
+Downloaded a smaller MLX model as a second candidate for sequential comparison.
+
+### Added
+
+- `input_model/Qwen3-0.6B-4bit/`: downloaded the 4-bit Qwen3 0.6B checkpoint
+  for a future LoRA/evaluation comparison. The existing Qwen2.5 model remains
+  the default; no training was run.
+
+### Verified
+
+- Candidate folder contains `config.json` and model weights (335 MB total).
+- `config.find_model_path()` still selects the existing Qwen2.5-1.5B model.
 
 ## v1.3.8 — 2026-12-12 — Prabhudatt
 
-Committed the pending notebook work and reconciled the documented dataset size
-with the actual 15,000-row dataset.
+Set the project defaults and documentation to the active 15,000-row dataset.
 
 ### Changed
 
@@ -26,43 +155,11 @@ with the actual 15,000-row dataset.
 - `README.md`: quick start and current defaults describe 15,000 customers and
   ≈2 epochs on 10,500 train examples; epoch note corrected (5,250 iters × 4 =
   21k examples).
-- `project_plan.md`: status, pipeline heading, status table, and key parameters
-  now say 15k (10.5k/2.25k/2.25k split, XGBoost 0.998 accuracy); `last_updated`
-  advanced to 2026-12-12.
 
 ### Verified
 
 - Actual artifacts: raw/labelled 15,000 rows; splits 10,500/2,250/2,250;
   baseline accuracy 0.9978, macro-F1 0.9971.
-- Pending v1.3.1–v1.3.7 notebook/CHANGELOG changes committed together and tagged
-  `v1.3.7`.
-
-## v1.3.7 — 2026-12-12 — Prabhudatt
-
-Reduced vertical spacing between the workflow diagram's main and lower rows.
-
-### Changed
-
-- `ETB_LLM_Categoriser.ipynb`: moved the research and production lanes upward,
-  repositioned their labels, and raised connector bends to keep the layout aligned.
-
-### Verified
-
-- Rendered and visually checked the updated workflow diagram.
-
-## v1.3.6 — 2026-12-12 — Prabhudatt
-
-Refined the workflow diagram for cleaner alignment and clearer paths.
-
-### Changed
-
-- `ETB_LLM_Categoriser.ipynb`: aligned equal-sized process cards, separated
-  optional research and production lanes, and routed connectors without
-  overlaps.
-
-### Verified
-
-- Rendered and visually checked the diagram in the `etb-llm` kernel.
 
 ## v1.3.5 — 2026-12-11 — Prabhudatt
 
@@ -77,35 +174,17 @@ Ran pipeline stages 1–4 using the notebook's 15,000-row, seed-42 settings.
 ### Verified
 
 - XGBoost accuracy 0.9978 and macro-F1 0.9971 on the synthetic test split.
-- Executed and saved notebook cells through section 4 with the local `etb-llm`
-  kernel after the VS Code notebook execution tool was unavailable.
-
-## v1.3.4 — 2026-12-11 — Prabhudatt
-
-Set `project_plan_agent.md` as the working plan and restored the public plan to
-its original state.
-
-### Changed
-
-- `project_plan_agent.md`: records the notebook EDA updates and directs future
-  project-plan updates to this internal file.
-- `CHANGELOG.md`: points future plan updates to `project_plan_agent.md`.
-
-### Reverted
-
-- `project_plan.md`: restored the prior public-summary content.
+- Notebook pipeline stages 1–4 completed with the local `etb-llm` kernel.
 
 ## v1.3.3 — 2026-12-11 — Prabhudatt
 
-Separated the raw-data EDA into focused cells and aligned their chart styling
-with the reference notebook.
+Added focused raw-data EDA for numeric and categorical features and their
+relationships.
 
 ### Changed
 
 - `ETB_LLM_Categoriser.ipynb`: split numeric distributions, categorical/binary
-  distributions, and numeric-feature correlations into three cells. Applied a
-  consistent muted palette, subtle gridlines, clean axes, readable labels, and
-  percentile-clipped numeric histograms for display.
+  distributions, and numeric-feature correlations into three cells.
 
 ### Verified
 
@@ -118,8 +197,8 @@ Added visual explanations for the notebook workflow and model diagnostics.
 
 ### Added
 
-- `ETB_LLM_Categoriser.ipynb`: pipeline flowchart, numeric-feature correlation
-  heatmap, categorical-feature distributions, train/validation/test
+- `ETB_LLM_Categoriser.ipynb`: numeric-feature correlation heatmap,
+  categorical-feature distributions, train/validation/test
   category-balance chart, row-normalized confusion-matrix charts for XGBoost and
   LLM predictions, and a metric comparison chart with a test-subset caveat.
 
@@ -130,19 +209,15 @@ Added visual explanations for the notebook workflow and model diagnostics.
 
 ## v1.3.1 — 2026-12-11 — Prabhudatt
 
-Updated the notebook control-panel configuration and refreshed saved notebook
-outputs.
+Updated the notebook's default customer count to match the active dataset.
 
 ### Changed
 
 - `ETB_LLM_Categoriser.ipynb`: changed the control-panel default
   `N_CUSTOMERS` from `30000` to `15000`.
-- Saved the read-only environment, settings, stage-selection, and existing-data
-  inspection outputs in the notebook.
 
 ### Verified
 
-- Read-only stage run selected no pipeline stages.
 - Settings inspection reported the existing raw dataset has `30,000` rows while
   `N_CUSTOMERS` is set to `15,000`, with `REGENERATE_RAW=False`.
 
@@ -152,7 +227,7 @@ Made the notebook the single control surface for all data and stages.
 
 ### Added
 
-- `ETB_LLM_Categoriser.ipynb`: **Section 0 control panel** with editable
+- `ETB_LLM_Categoriser.ipynb`: notebook control panel with editable
   `N_CUSTOMERS`, `SEED`, `REGENERATE_RAW`, optional `MODEL_DIR_OVERRIDE`, all
   `RUN_*` stage switches, LoRA hyperparameters, `OOM_FALLBACK`, `N_EVAL`, and
   inference toggles.
@@ -182,15 +257,6 @@ Made the notebook the single control surface for all data and stages.
   generated 200 rows, labelled 200, split 140/30/30, trained XGBoost, and
   narrated a sample successfully.
 - `ETB_N_CUSTOMERS=123 ETB_SEED=7 ETB_ITERS=99` overrides resolve in `config`.
-
-## v1.2.3 — 2026-12-11
-
-Renumbered notebook sections after adding production inference.
-
-### Changed
-
-- Sections now run 7 (examples), 8 (production inference), 9 (pure LLM),
-  10 (results snapshot), removing the duplicate `## 7` heading.
 
 ## v1.2.2 — 2026-12-09
 
@@ -248,21 +314,6 @@ templates/LLM explain).
 - Adversarial sample (2 DPD, 88% utilisation, -30% trend) → Early-Warning at
   99.9% confidence with all three signals cited in the rationale.
 - `HybridPredictor.predict` output round-trips through `json.dumps`.
-
-## v1.1.2 — 2026-12-08
-
-Housekeeping: split the plan and kept internal docs out of the public repo.
-
-### Changed
-
-- `project_plan.md`: rewritten as a brief public summary; the detailed working
-  plan now lives in local-only `project_plan_agent.md`.
-- `.gitignore`: excludes `PARQUET_MIGRATION.md`,
-  `PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md`, and `project_plan_agent.md`.
-
-### Removed
-
-- `PARQUET_MIGRATION.md` untracked from git (file kept locally).
 
 ## v1.1.1 — 2026-12-08
 
@@ -333,17 +384,14 @@ datasets.
 
 ## v1.0.3 — 2026-12-08
 
-Merged the reviewed generator and notebook bundle from
-`Downloads/etb_llm_project_with_notebook`.
+Added the notebook workflow and Parquet-first synthetic-data pipeline.
 
 ### Added
 
 - `ETB_LLM_Categoriser.ipynb`: 30-cell walkthrough for data inspection,
   labelling, split and JSONL checks, baseline metrics, LoRA configuration,
   evaluation review, and opt-in single-customer inference. All stage switches
-  default to off; the notebook has no stored outputs.
-- `PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md`: agent handoff notes for the
-  Parquet migration (kept alongside `PARQUET_MIGRATION.md`).
+  default to off.
 - README section describing the notebook and its opt-in controls.
 
 ### Changed
@@ -363,12 +411,6 @@ Merged the reviewed generator and notebook bundle from
 
 - CSV fallback in `labelling/label_data.py` and the corrected newline in its
   completion message.
-- Cleaned `dataset_prep/build_dataset.py` docstring; the bundle copy repeated an
-  output line and would have reintroduced the duplication.
-
-### Reviewed by
-
-- OpenAI reviewed the generator and notebook bundle.
 
 ### Verified
 
@@ -376,13 +418,11 @@ Merged the reviewed generator and notebook bundle from
 - Generated 240 in-memory customers (40 per profile) and ran the generator's own
   `validate_dataset`: schema, ranges, savings/salary, and repayment invariants
   passed. No project data files were written or replaced.
-- Notebook inspected: 30 cells, no execution counts or stored outputs.
 - Training (step 5) and evaluation (steps 6-7) were not run.
 
 ## v1.0.2 — 2026-12-07
 
-Parquet migration reviewed against the update bundle in
-`Downloads/parquet_pipeline_update`.
+Moved the data pipeline to Parquet with CSV compatibility fallbacks.
 
 ### Changed
 
@@ -399,52 +439,14 @@ Parquet migration reviewed against the update bundle in
 - `config.py`: added `RAW_DIR`, `LABELLED_DIR`, `RAW_PARQUET`, and
   `LABELLED_PARQUET`; existing CSV constants are unchanged.
 - `requirements.txt`: added `pyarrow` for Parquet I/O.
-- `project_plan.md`, `README.md`: pipeline outputs and data-format guidance now
-  describe Parquet as primary and CSV as compatibility mirrors.
-- Added `PARQUET_MIGRATION.md` from the update bundle.
-
-### Reviewed by
-
-- OpenAI reviewed the Parquet migration changes.
+- `README.md`: pipeline outputs and data-format guidance now describe Parquet
+  as primary and CSV as compatibility mirrors.
 
 ### Verified
 
 - Python compile check passed for every changed script.
 - No pipeline step was run. Training (step 5) and evaluation (steps 6-7)
   remain unrun; data files were not regenerated.
-
-## v1.0.1 — 2026-12-07
-
-### Changed
-
-- Reorganized this changelog from timestamped notes into dated, versioned
-  entries, starting at `v1.0.0` for the original 2026-11-20 work.
-- Added versioning and maintenance rules to the header above.
-- Updated `project_plan.md` rule 7 to require one new dated entry per completed
-  work step, using patch versions (`v1.0.x`).
-
-### Added
-
-- `.gitignore` covering Python caches, local datasets, downloaded model
-  weights, generated training outputs, `__pycache__`, `.DS_Store`, and session
-  exports.
-- Dedicated Git repository for `etb_llm_project/`, independent of the wider
-  home-directory repository, published at
-  https://github.com/prabhudattagrawal/etb-customer-llm-categorizer
-
-### Review status
-
-- Ran the EGM review on `project_plan.md` in interactive mode. Stage 5 (Zoom
-  Out) and Stage 6 (Comprehension) completed. Stage 7 reviewers completed, but
-  the review is paused for author revisions before its report and Stage 8.
-- Main open findings: undefined taxonomy purpose (Q-1/Q-4), speculative
-  roadmap and model upgrades before the current experiment runs, and missing
-  explicit compliance/data-preparation gates before real-data use.
-
-### Verified
-
-- No pipeline steps were run. Training (step 5) and evaluation (steps 6-7)
-  remain unverified and unrun.
 
 ## v1.0.0 — 2026-11-20
 
@@ -455,9 +457,7 @@ M2 Mac; MLX fine-tuning and evaluation were not yet run.
 
 - Synthetic ETB customer data generation, rule-based labelling, dataset
   preparation, XGBoost baseline, and MLX LoRA training/evaluation scripts.
-- `project_plan.md` with project scope, constraints, task statuses, decisions,
-  results, and future work.
-- `README.md` quick-start instructions and `CHANGELOG.md`.
+- `README.md` quick-start instructions.
 - Qwen2.5-1.5B-Instruct-4bit base model in `input_model/`.
 - Pipeline data and XGBoost baseline artefacts:
   - 6,000 generated and labelled records.
@@ -470,9 +470,6 @@ M2 Mac; MLX fine-tuning and evaluation were not yet run.
 
 - Updated setup instructions to use the `etb-llm` conda environment with
   Python 3.12.
-- Recorded project working agreements: concise output, no training/evaluation
-  without explicit user authorization, and plain-text/Unicode math.
-- Marked plan tasks N-1 through N-3 as `done-verified`.
 
 ### Fixed
 

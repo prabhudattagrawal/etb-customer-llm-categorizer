@@ -1,10 +1,11 @@
-# ETB credit card customer categoriser (local LoRA fine-tune, Apple Silicon)
+# ETB credit card customer categoriser (MLX / QLoRA fine-tuning)
 
 Fine-tunes a small open-source LLM with MLX + LoRA to read a serialized credit card ETB
 customer record and generate **Thoughts** (short rationale) followed by a **Category**.
 Also includes an **XGBoost narration layer** for production: XGBoost drives decisions,
 LLM (or deterministic templates) provides rationale only when needed.
-Everything runs locally on an M-series Mac (16GB is enough for 1-3B 4-bit models).
+The original MLX workflow runs locally on Apple Silicon. An alternate Transformers/PEFT
+QLoRA backend supports CUDA runtimes such as Google Colab.
 
 ## Interactive notebook
 
@@ -18,7 +19,7 @@ Python files.
    `matplotlib` alongside the project dependencies).
 2. Open `ETB_LLM_Categoriser.ipynb` in VS Code and pick the **etb-llm**
    interpreter as the kernel (top-right kernel picker).
-3. Go to **Section 0 — Control panel** and edit the settings cell:
+3. Go to **Part A — Control panel** and edit the settings cell:
    `N_CUSTOMERS`, `SEED`, `REGENERATE_RAW`, the `RUN_*` stage switches, and the
    LoRA/evaluation parameters.
 4. Run **Apply settings**, then **Run selected stages**. Disabled stages print a
@@ -28,15 +29,39 @@ Python files.
 
 The stages call the same scripts as the CLI, so outputs are identical. Every
 setting is mirrored to `ETB_*` environment variables, which `config.py` reads;
-command-line flags still work and still win. Training and evaluation default to
-off because they are long-running; everything else runs in seconds.
+command-line flags still work and still win. Fine-tuning and evaluation only
+start when you run the corresponding F.1 or F.2 cell.
+
+### Run model fine-tuning on Google Colab
+
+1. Connect the notebook to a Colab **GPU** runtime (for example, T4).
+2. Make sure the runtime can access this repository and open its notebook.
+3. In a notebook cell, run `%pip install -r requirements-colab.txt`, then restart
+   the runtime. Colab supplies its own CUDA-enabled PyTorch; do not install the
+   Mac `requirements.txt` there.
+4. Run Part A data preparation, then run F.1 and/or F.2. The QLoRA backend
+   downloads Qwen3 0.6B or Qwen2.5 1.5B directly from Hugging Face; no local
+   `input_model/` checkpoint is needed.
+
+Colab selects QLoRA automatically when CUDA is available. Its adapters and
+reports are kept under each model's `colab_qlora/` output folder, separate from
+the MLX results. Colab runtime storage is temporary, so copy needed outputs to
+persistent storage before disconnecting. The notebook syncs `trained_output/`
+to the configured Drive folder ID; the first sync prompts for Google
+authorization and requires editor access to that folder. Prepared `data/` and
+customer-level prediction files are excluded by default. Set
+`SYNC_CUSTOMER_DATA_TO_DRIVE=True` only for synthetic, masked, or otherwise
+approved data. Qwen snapshots are stored in `trained_output/colab_base_models/`
+and synced to Drive; a later runtime restores them before training. This uses
+Drive space for the full base models. Hugging Face's temporary download cache
+itself remains in Colab.
 
 ## Folders
 
 | Folder | Purpose |
 |---|---|
-| `input_model/` | **Paste the base model here** (an MLX model folder with `config.json` + `*.safetensors`) |
-| `trained_output/` | **Everything produced**: `adapters/` (trained LoRA), `reports/` (metrics, predictions), `baseline/` (XGBoost), `logs/` |
+| `input_model/` | Optional MLX base model folder (`config.json` + `*.safetensors`); not used by Colab QLoRA |
+| `trained_output/` | **Everything produced**: model-specific adapters, reports, baseline, and logs |
 | `data_generation/` | Step 1: synthetic customers |
 | `labelling/` | Step 2: category rules (`rules.py` holds the taxonomy) |
 | `dataset_prep/` | Step 3: serialize rows to text, split, write training files |
@@ -121,7 +146,7 @@ result = predictor.predict(customer_dict, use_llm_if_uncertain=True)
 - LLM is used selectively where XGBoost confidence is low (<70%)
 - No LLM dependency for routine predictions
 
-## Other models
+## Other MLX models
 
 Any MLX-format model works. Paste its folder into `input_model/` or run
 `python input_model/download_model.py --repo mlx-community/Qwen2.5-3B-Instruct-4bit`.
