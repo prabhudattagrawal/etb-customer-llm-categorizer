@@ -5,6 +5,22 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.17 — 2026-12-12 — OpenAI ChatGPT
+
+Fixed Colab setup for fresh remote runtimes.
+
+### Changed
+
+- The notebook now clones or fast-forwards the public repository under
+  `/content/` before trying to locate the project files.
+- Ordered dependency installation after project discovery and clarified the
+  required setup sequence.
+
+### Verified
+
+- Notebook code-cell syntax passed; the fresh-Colab clone fallback was tested
+  with a mocked clone in a temporary directory.
+
 ## v1.3.16 — 2026-12-12 — OpenAI ChatGPT
 
 Added automatic synchronization of Colab project outputs to the configured

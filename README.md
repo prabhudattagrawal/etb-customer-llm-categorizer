@@ -35,10 +35,13 @@ start when you run the corresponding F.1 or F.2 cell.
 ### Run model fine-tuning on Google Colab
 
 1. Connect the notebook to a Colab **GPU** runtime (for example, T4).
-2. Make sure the runtime can access this repository and open its notebook.
-3. In a notebook cell, run `%pip install -r requirements-colab.txt`, then restart
-   the runtime. Colab supplies its own CUDA-enabled PyTorch; do not install the
-   Mac `requirements.txt` there.
+2. Run the first code cell in Part A. If the project is not already in the
+   runtime, it clones this public repository into
+   `/content/etb-customer-llm-categorizer`.
+3. Run the dependency-install cell, then restart the runtime. After restart,
+   rerun the first code cell and the Part A environment cell before continuing.
+   Colab supplies its own CUDA-enabled PyTorch; do not install the Mac
+   `requirements.txt` there.
 4. Run Part A data preparation, then run F.1 and/or F.2. The QLoRA backend
    downloads Qwen3 0.6B or Qwen2.5 1.5B directly from Hugging Face; no local
    `input_model/` checkpoint is needed.
