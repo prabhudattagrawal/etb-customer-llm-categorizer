@@ -5,6 +5,41 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.20 — 2026-12-12 — OpenAI ChatGPT
+
+Reduced the notebook to a local-only, single-model Qwen3 0.6B workflow.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: `MODEL_RUN` replaces the `MODEL_RUNS` dict and
+  `SAMPLE_MODEL_KEY`; `run_model_job()` now takes one run and defaults to
+  `MODEL_RUN`; Part F.2 and every Qwen2.5 1.5B reference removed; Part F heading
+  renamed; F.1 visualization and Part G/H/J/K read the single run.
+- F.1 visualization: falls back to `confusion_matrix.csv` when
+  `eval_predictions.csv` is missing and prints `classification_report.txt` when
+  present, so the copied-back Colab reports render without adapters or logs.
+- Added a markdown note explaining that the original plan compared Qwen3 0.6B
+  with Qwen2.5 1.5B, and that hardware/memory limits moved the project to
+  Qwen3 0.6B only. F.1 prose states the current reports came from a Colab GPU
+  run and were copied back, while the cell stays available for a local rerun.
+- `README.md`: replaced the step-by-step Colab instructions with a factual note
+  that the Qwen3 run was trained on Colab once and copied back, that the
+  notebook is local-only, and that Qwen2.5 1.5B was dropped; quick-start model
+  download now points at Qwen3 0.6B.
+- `project_plan_agent.md`: status, N-4/N-5/N-9 and decisions updated for the
+  Colab Qwen3 run and the Qwen3-only notebook.
+
+### Verified
+
+- Notebook JSON parses; all code cells compile; no `MODEL_RUNS`, `small_run`,
+  `SAMPLE_MODEL_KEY`, `qwen2_5`, `/content/`, or `googleapiclient` references
+  remain. The only `Colab`/`Google` mentions are the two explanatory markdown
+  notes in Part F; the single `drive` hit is the word "driven" in Part K.
+- Headless `nbconvert` run of a copy with data stages disabled and the training
+  cell stubbed: 46 cells, 0 errors; F.1 charts, confusion matrix, classification
+  report, Part G comparison, and Part K artifact table all rendered.
+- `git diff --check` clean.
+
 ## v1.3.19 — 2026-12-12 — Prabhudatt
 
 Added the internal handoff note to `.gitignore` so it stays local.

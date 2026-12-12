@@ -30,34 +30,24 @@ Python files.
 The stages call the same scripts as the CLI, so outputs are identical. Every
 setting is mirrored to `ETB_*` environment variables, which `config.py` reads;
 command-line flags still work and still win. Fine-tuning and evaluation only
-start when you run the corresponding F.1 or F.2 cell.
+start when you run the F.1 cell.
 
-### Run model fine-tuning on Google Colab
+The notebook supports a single model, **Qwen3 0.6B**. The original plan compared
+Qwen3 0.6B with Qwen2.5 1.5B, but local hardware and memory limits ruled out
+completing both full runs, so the project moved to Qwen3 0.6B only.
 
-1. Connect the notebook to a Colab **GPU** runtime (for example, T4).
-2. Run the first code cell in Part A. If the project is not already in the
-   runtime, it clones this public repository into
-   `/content/etb-customer-llm-categorizer`.
-3. Run the dependency-install cell, then restart the runtime. After restart,
-   rerun the first code cell and the Part A environment cell before continuing.
-   Colab supplies its own CUDA-enabled PyTorch; do not install the Mac
-   `requirements.txt` there.
-4. Run Part A data preparation, then run F.1 and/or F.2. The QLoRA backend
-   downloads Qwen3 0.6B or Qwen2.5 1.5B directly from Hugging Face; no local
-   `input_model/` checkpoint is needed.
+### Training on Google Colab (one-off)
 
-Colab selects QLoRA automatically when CUDA is available. Its adapters and
-reports are kept under each model's `colab_qlora/` output folder, separate from
-the MLX results. Colab runtime storage is temporary, so copy needed outputs to
-persistent storage before disconnecting. The notebook syncs `trained_output/`
-to the configured Drive folder ID; the first sync prompts for Google
-authorization and requires editor access to that folder. Prepared `data/` and
-customer-level prediction files are excluded by default. Set
-`SYNC_CUSTOMER_DATA_TO_DRIVE=True` only for synthetic, masked, or otherwise
-approved data. Qwen snapshots are stored in `trained_output/colab_base_models/`
-and synced to Drive; a later runtime restores them before training. This uses
-Drive space for the full base models. Hugging Face's temporary download cache
-itself remains in Colab.
+The Qwen3 0.6B run behind the current reports was trained on a Colab GPU runtime
+with the QLoRA backend, using the same prepared data, because the full run did
+not fit in local memory. Its adapters and reports were copied back into
+`trained_output/model_runs/qwen3_0_6b/`.
+
+The notebook itself is local-only: it does not clone repositories, install
+packages, authenticate, or transfer files. `colab_drive.py`,
+`training/train_qlora.py`, `evaluation/evaluate_qlora.py`, and
+`requirements-colab.txt` remain in the repository for anyone re-running that
+Colab path manually; the notebook does not use them.
 
 ## Folders
 
@@ -83,8 +73,8 @@ conda create -n etb-llm python=3.12 -y
 conda activate etb-llm
 pip install -r requirements.txt
 
-# get a model into input_model/ (or paste your own folder there)
-python input_model/download_model.py                 # Qwen2.5-1.5B-Instruct-4bit (~0.9GB)
+# get the model into input_model/ (or paste your own folder there)
+python input_model/download_model.py --repo mlx-community/Qwen3-0.6B-4bit   # model used by the notebook
 
 python run_all.py                                    # all steps (15k customers, ~1 epoch training)
 # or one step at a time:
