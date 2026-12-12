@@ -5,6 +5,45 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.21 — 2026-12-12 — OpenAI ChatGPT
+
+Made the Colab-trained Qwen3 0.6B adapter usable locally without Colab.
+
+### Added
+
+- `training/convert_peft_adapter.py`: converts a PEFT LoRA adapter
+  (`adapter_model.safetensors`, Transformers/QLoRA) into MLX-LM format
+  (`adapters.safetensors` + `adapter_config.json`). It renames the factors,
+  transposes them to MLX's layout, and rewrites `alpha / r` as `scale`.
+  It refuses a quantized base unless `--allow-quantized` is passed, because the
+  PEFT adapter was fitted on the bfloat16 checkpoint.
+- `tests/test_convert_peft_adapter.py`: 6 unit tests for renaming, transposing,
+  incomplete pairs, unknown names, and layer-count inference.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: `MODEL_RUN` gains `adapter_model_dir`
+  (`input_model/Qwen3-0.6B-bf16/`); the apply-settings summary reports whether
+  that base is present; Part J loads it for the copied adapter and Part K lists
+  it plus `adapter_config.peft.json`.
+- `README.md`: documents converting the Colab adapter, including the bf16 base
+  command.
+- Converted adapter written to
+  `trained_output/model_runs/qwen3_0_6b/adapters/` (11.6 MB, 112 LoRA pairs,
+  last 16 of 28 layers, rank 16, scale 2). The PEFT config is kept alongside as
+  `adapter_config.peft.json`.
+
+### Verified
+
+- `python -m unittest tests.test_convert_peft_adapter`: 6 tests pass.
+- Adapter loads through `mlx_lm.load` on `input_model/Qwen3-0.6B-bf16` and emits
+  the `Thoughts: / Category:` contract.
+- 40-row seed-42 held-out check: 35/40 with the bf16 base, 3/20 with the 4-bit
+  base; fusing the same adapter into the bf16 base also scores 35/40, so the
+  conversion math matches the runtime LoRA path. The reported Colab score was
+  98.5% on 200 rows, so this check is a smoke test, not a reproduced metric.
+- Notebook headless dry run (stages off, training stubbed): 46 cells, 0 errors.
+
 ## v1.3.20 — 2026-12-12 — OpenAI ChatGPT
 
 Reduced the notebook to a local-only, single-model Qwen3 0.6B workflow.

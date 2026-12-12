@@ -49,6 +49,23 @@ packages, authenticate, or transfer files. `colab_drive.py`,
 `requirements-colab.txt` remain in the repository for anyone re-running that
 Colab path manually; the notebook does not use them.
 
+### Use the Colab-trained adapter locally
+
+The Colab adapter was fitted on the bfloat16 base, so MLX needs that base too;
+the 4-bit checkpoint keeps the output format but loses the category.
+
+```bash
+# bfloat16 MLX base (once); requires trained_output/colab_base_models/small/
+mlx_lm convert --hf-path trained_output/colab_base_models/small \
+    --mlx-path input_model/Qwen3-0.6B-bf16 --dtype bfloat16
+
+# PEFT adapter -> MLX adapters.safetensors + adapter_config.json
+python training/convert_peft_adapter.py
+```
+
+Part J of the notebook loads `input_model/Qwen3-0.6B-bf16/` with that adapter.
+A locally trained MLX adapter instead belongs on `input_model/Qwen3-0.6B-4bit/`.
+
 ## Folders
 
 | Folder | Purpose |
