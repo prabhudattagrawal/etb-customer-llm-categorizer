@@ -5,6 +5,51 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.26 — 2026-12-12 — Prabhudatt
+
+Split the large notebook cells into named sub-cells and transposed the profile
+tables so each factor reads across all six categories on one line.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: 47 → 66 cells; every former 40–110 line block is
+  now two to six cells with a `# Part X.y` label on the first line.
+  - Part A: diagram split into A.1 (helpers) and A.2 (stages and lanes); apply
+    settings into "apply" + "summary"; runner into "helper" + "dispatch".
+  - Part B: B.1 → B.1.1/1.2, B.2 → B.2.1/2.2, B.3 → B.3.1/3.2.
+  - Part C.1 → C.1.1 coverage, C.1.2 monetary, C.1.3 ratios, C.1.4 counts,
+    C.1.5 flags, C.1.6 payment mix.
+  - Part D: D.1 split shapes, D.2 category balance.
+  - New `## Shared output helpers` section before Part E holds
+    `plot_confusion_matrix` (previously buried in B.3; Part E calls it).
+  - Part F: F.0 training configuration and F.0 job separated; F.1 visualization
+    → F.1.1 metrics, F.1.2 predictions and confusion, F.1.3 report and
+    interpretation.
+  - Part G: G.1 load, G.2 predictions, G.3 comparison rows, G.4 comparison
+    table and chart.
+- Part C.1 tables are now transposed: rows are `factor → statistic`
+  (`min`, `median`, `mean`, `max`), columns are the six categories, so one row
+  compares every label. Boolean flags and payment mix are likewise oriented
+  value-per-row with categories as columns.
+- Formatting for reading: monetary ranges with thousands separators, ratios to
+  one decimal, coverage gains an `All` row, D.2 balance shown as percentages,
+  B.2.1 now prints the value counts behind each chart (transposed).
+- F.1.3 interpretation is computed from `metrics.json` and the prediction file
+  instead of printing the hard-coded "197 of 200 / three misses" paragraph,
+  which was wrong for any run other than the copied Colab one.
+
+### Verified
+
+- 66 cells (48 code), all compile; headless dry run with data stages off and
+  the training cell stubbed: 0 errors.
+- C.1 renders as six tables; coverage 269 / 421 / 449 / 523 / 1271 / 3067 + All
+  6000; monetary and ratio ranges show all six category columns on one table.
+- F.1.3 now prints "classified 197 of 200" from the current metrics and lists
+  the miss pairs; Part G falls back cleanly when `eval_predictions.csv` is
+  absent.
+- Largest remaining cell is 60 lines (the workflow diagram layout); no analysis
+  cell exceeds 46 lines.
+
 ## v1.3.25 — 2026-12-12 — Prabhudatt
 
 Added a category profile to the notebook so assigned labels can be inspected
