@@ -5,6 +5,23 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.23 — 2026-12-12 — Prabhudatt
+
+Standardised the notebook on the locally downloaded MLX checkpoint.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: removed the `ADAPTER_BASE` switch and
+  `MODEL_RUN["adapter_model_dir"]`. Part J loads `MODEL_RUN["model_dir"]`
+  (`input_model/Qwen3-0.6B-4bit/`) with the adapter written by Part F.1; the
+  apply-settings summary and Part K drop the bfloat16 base entries. The notebook
+  now has no `bf16` reference.
+- `README.md`: notes that Part J uses the local MLX adapter, and that the
+  converted Colab adapter is a separate scratch script only.
+
+`training/convert_peft_adapter.py` and its tests remain available for the
+Colab PEFT adapter; they are no longer part of the notebook flow.
+
 ## v1.3.22 — 2026-12-12 — Prabhudatt
 
 Moved the project to a 6,000-customer dataset for a fresh full local run.

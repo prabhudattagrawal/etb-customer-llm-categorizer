@@ -63,8 +63,9 @@ mlx_lm convert --hf-path trained_output/colab_base_models/small \
 python training/convert_peft_adapter.py
 ```
 
-Part J of the notebook loads `input_model/Qwen3-0.6B-bf16/` with that adapter.
-A locally trained MLX adapter instead belongs on `input_model/Qwen3-0.6B-4bit/`.
+The notebook's Part J uses the locally trained MLX adapter on
+`input_model/Qwen3-0.6B-4bit/`. To inspect the converted Colab adapter instead,
+load `input_model/Qwen3-0.6B-bf16/` with it in a scratch script.
 
 ## Folders
 
