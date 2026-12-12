@@ -45,7 +45,7 @@ MLX_DIR = DATA_DIR / "mlx"                      # train/valid/test .jsonl for ml
 
 # Data generation
 SEED = _env_int("ETB_SEED", 42)
-N_CUSTOMERS = _env_int("ETB_N_CUSTOMERS", 15000)
+N_CUSTOMERS = _env_int("ETB_N_CUSTOMERS", 6000)
 
 # Taxonomy (edit labelling/rules.py together with this list)
 CATEGORIES = [
@@ -60,7 +60,8 @@ SYSTEM_PROMPT = (
 )
 
 # LoRA training (mlx_lm.lora). Lower BATCH / MAX_SEQ if you run out of memory.
-ITERS = _env_int("ETB_ITERS", 5250)
+# 2,100 iterations ≈ 2 epochs over the 4,200-row training split at batch 4.
+ITERS = _env_int("ETB_ITERS", 2100)
 BATCH = _env_int("ETB_BATCH", 4)
 LORA_LAYERS = _env_int("ETB_LORA_LAYERS", 16)
 LEARNING_RATE = _env_float("ETB_LEARNING_RATE", 1e-4)

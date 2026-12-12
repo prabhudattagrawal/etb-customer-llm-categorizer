@@ -5,6 +5,31 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.22 — 2026-12-12 — Prabhudatt
+
+Moved the project to a 6,000-customer dataset for a fresh full local run.
+
+### Changed
+
+- `config.py`: `N_CUSTOMERS` default 6000 (was 15000); `ITERS` default 2100
+  (≈2 epochs over the 4,200-row train split at batch 4, was 5250 for the 15k
+  dataset).
+- `ETB_LLM_Categoriser.ipynb`: `N_CUSTOMERS = 6000`, `LORA_ITERS = 2100`;
+  new `ADAPTER_BASE` switch (`"4bit"` for a locally trained MLX adapter,
+  `"bf16"` for the converted Colab adapter) that sets
+  `MODEL_RUN["adapter_model_dir"]`; data stages 1–4 and `REGENERATE_RAW`
+  remain on so the next run rebuilds the dataset end to end.
+- `README.md`: quick start and defaults updated to 6,000 customers / 2,100
+  iterations.
+
+### Expected effect
+
+- Splits become 4,200 / 900 / 900; per-class counts roughly Steady Mainstream
+  3,071, Salary-Primary Digital 1,278, Affluent Transactor 500, Revolver 456,
+  Dormant 420, Early-Warning 274 (≈41 Early-Warning rows in the test split).
+- A 200-row evaluation then samples 22% of the test split, so per-class scores
+  for the rare classes will be noisier than in the 15k run.
+
 ## v1.3.21 — 2026-12-12 — OpenAI ChatGPT
 
 Made the Colab-trained Qwen3 0.6B adapter usable locally without Colab.
