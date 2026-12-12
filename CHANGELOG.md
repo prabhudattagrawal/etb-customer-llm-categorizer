@@ -5,6 +5,36 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.25 — 2026-12-12 — Prabhudatt
+
+Added a category profile to the notebook so assigned labels can be inspected
+before training.
+
+### Added
+
+- `ETB_LLM_Categoriser.ipynb` Part C.1 — *Category profile: counts and factor
+  ranges*, two cells after the label-distribution cell:
+  - coverage table: rows and share per category, in taxonomy order, including
+    categories with zero rows;
+  - min / median / mean / max (plus missing count) per category for monetary
+    factors (`cc_limit`, `spend_6m`, `savings_avg_bal`, `cash_adv_6m`),
+    percentage factors (`util_pct`, `repay_ratio_pct`, `spend_trend_pct`,
+    `digital_share_pct`, `intl_share_pct`) and counts (`tenure_months`,
+    `n_txn_6m`, `dpd_12m`);
+  - `% True` per category for `autopay`, `has_savings`, `salary_credit`,
+    `emi_active`;
+  - `pay_behaviour` mix (`full` / `partial` / `minimum`) as a share of each
+    category.
+
+### Verified
+
+- Headless notebook dry run (data stages off, training cell stubbed): 47 cells,
+  0 errors.
+- Output against the current 6,000-row labelled set: counts 269 / 421 / 449 /
+  523 / 1271 / 3067 and rule boundaries visible in the ranges (Revolver
+  `util_pct` min 60, Affluent `repay_ratio_pct` 100, Early-Warning `dpd_12m`
+  min 1, Salary-Primary Digital `salary_credit` 100%).
+
 ## v1.3.24 — 2026-12-12 — Prabhudatt
 
 Deleted the unused bfloat16 model copies and documented how to rebuild them.
