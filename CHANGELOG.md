@@ -5,6 +5,25 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.28 — 2026-12-12 — Prabhudatt
+
+Fixed the blank workflow diagram in Part A.
+
+### Fixed
+
+- `ETB_LLM_Categoriser.ipynb` Part A.1/A.2: the `v1.3.26` split created the
+  matplotlib figure in A.1 and drew on it in A.2. The inline backend flushes and
+  closes a figure at the end of the cell that created it, so A.1 emitted an
+  empty image and A.2 drew onto a dead figure. The figure is now created in A.2,
+  next to `plt.show()`, and the helpers take `ax` as an argument instead of
+  closing over a global.
+
+### Verified
+
+- Headless run: A.1 emits no figure, A.2 emits a 1590×990 PNG (95 KB, 31% of
+  pixels non-white) instead of the previous 7.8 KB blank canvas.
+- 66 cells, 0 errors.
+
 ## v1.3.27 — 2026-12-12 — Prabhudatt
 
 Moved the confusion-matrix plot into a module so no cell depends on another
