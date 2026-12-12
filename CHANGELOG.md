@@ -5,6 +5,44 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.27 — 2026-12-12 — Prabhudatt
+
+Moved the confusion-matrix plot into a module so no cell depends on another
+cell having run first.
+
+### Added
+
+- `evaluation/plots.py`:
+  - `normalized_confusion(predictions, prediction_col, labels=None)` — pure
+    function returning the row-normalized matrix, taxonomy order first, unseen
+    labels dropped, unexpected labels appended sorted;
+  - `plot_confusion_matrix(...)` — draws it with percentage annotations and
+    returns the matrix.
+- `tests/test_plots.py`: 5 unit tests for normalization, ordering, dropped and
+  unexpected labels, and the two error paths.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`: Part E, F.1.2, and G.2 now each start with
+  `from evaluation.plots import plot_confusion_matrix`, so any one of them can
+  be executed on its own after a kernel restart. The `Shared output helpers`
+  section is reduced to that single import (its position no longer matters) and
+  its introduction says so.
+- Removed the duplicate function body that lived in the notebook (it had already
+  been moved once during the v1.3.26 split, leaving Part E calling a name that
+  only existed further down the file).
+
+### Fixed
+
+- `NameError: name 'plot_confusion_matrix' is not defined` when running Part E,
+  F.1.2, or G.2 without executing the helpers cell first.
+
+### Verified
+
+- `python -m unittest tests.test_plots`: 5 tests pass.
+- Headless notebook dry run: 66 cells, 0 errors, including the Part E cell that
+  calls the helper.
+
 ## v1.3.26 — 2026-12-12 — Prabhudatt
 
 Split the large notebook cells into named sub-cells and transposed the profile
