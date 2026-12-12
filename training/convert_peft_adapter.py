@@ -19,9 +19,10 @@ so ``lora_A.weight -> lora_a.T``, ``lora_B.weight -> lora_b.T`` and
       --model input_model/Qwen3-0.6B-bf16
 
 The base must match the precision used for training. PEFT adapters from Colab
-were trained against the bfloat16 checkpoint, so convert it first:
+were trained against the bfloat16 checkpoint, so download and convert it first:
 
-  mlx_lm convert --hf-path trained_output/colab_base_models/small \
+  python input_model/download_model.py --repo Qwen/Qwen3-0.6B
+  mlx_lm convert --hf-path input_model/Qwen3-0.6B \
       --mlx-path input_model/Qwen3-0.6B-bf16 --dtype bfloat16
 """
 import argparse
@@ -163,7 +164,8 @@ def main():
         raise SystemExit(
             f"{base_model} is quantized. The PEFT adapter was trained against a "
             "bfloat16 base; convert the base first, e.g.\n"
-            "  mlx_lm convert --hf-path trained_output/colab_base_models/small "
+            "  python input_model/download_model.py --repo Qwen/Qwen3-0.6B\n"
+            "  mlx_lm convert --hf-path input_model/Qwen3-0.6B "
             "--mlx-path input_model/Qwen3-0.6B-bf16 --dtype bfloat16\n"
             "then pass --model input_model/Qwen3-0.6B-bf16 (or use --allow-quantized)."
         )

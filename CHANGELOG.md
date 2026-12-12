@@ -5,6 +5,27 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.24 — 2026-12-12 — Prabhudatt
+
+Deleted the unused bfloat16 model copies and documented how to rebuild them.
+
+### Changed
+
+- `README.md`: the optional Colab-adapter section now explains that the local
+  bfloat16 snapshots were removed and gives the re-download plus convert
+  commands, using `input_model/download_model.py`.
+- `training/convert_peft_adapter.py`: the docstring and the quantized-base error
+  message point at `input_model/download_model.py --repo Qwen/Qwen3-0.6B`
+  instead of the deleted Colab base folder.
+
+### Removed (local, gitignored)
+
+- `input_model/Qwen3-0.6B-bf16/` (1.1 GB MLX bfloat16 conversion).
+- `trained_output/colab_base_models/small/` (1.4 GB Hugging Face snapshot).
+
+`trained_output/model_runs/qwen3_0_6b/colab_qlora/adapters/` keeps the original
+PEFT adapter, so the conversion stays reproducible once the base is restored.
+
 ## v1.3.23 — 2026-12-12 — Prabhudatt
 
 Standardised the notebook on the locally downloaded MLX checkpoint.

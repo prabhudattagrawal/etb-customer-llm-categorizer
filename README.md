@@ -49,23 +49,25 @@ packages, authenticate, or transfer files. `colab_drive.py`,
 `requirements-colab.txt` remain in the repository for anyone re-running that
 Colab path manually; the notebook does not use them.
 
-### Use the Colab-trained adapter locally
+### The Colab-trained adapter (optional, not used by the notebook)
 
-The Colab adapter was fitted on the bfloat16 base, so MLX needs that base too;
-the 4-bit checkpoint keeps the output format but loses the category.
+The PEFT adapter from the Colab run is kept at
+`trained_output/model_runs/qwen3_0_6b/colab_qlora/adapters/`. It was fitted on
+the bfloat16 base, so MLX needs that precision; the 4-bit checkpoint keeps the
+output format but loses the category.
+
+The local bfloat16 copies were deleted to save space. To rebuild them, download
+the snapshot and convert it:
 
 ```bash
-# bfloat16 MLX base (once); requires trained_output/colab_base_models/small/
-mlx_lm convert --hf-path trained_output/colab_base_models/small \
+python input_model/download_model.py --repo Qwen/Qwen3-0.6B
+mlx_lm convert --hf-path input_model/Qwen3-0.6B \
     --mlx-path input_model/Qwen3-0.6B-bf16 --dtype bfloat16
-
-# PEFT adapter -> MLX adapters.safetensors + adapter_config.json
-python training/convert_peft_adapter.py
+python training/convert_peft_adapter.py --model input_model/Qwen3-0.6B-bf16
 ```
 
-The notebook's Part J uses the locally trained MLX adapter on
-`input_model/Qwen3-0.6B-4bit/`. To inspect the converted Colab adapter instead,
-load `input_model/Qwen3-0.6B-bf16/` with it in a scratch script.
+The notebook does not use this path. Part J runs the adapter trained locally on
+`input_model/Qwen3-0.6B-4bit/`.
 
 ## Folders
 
