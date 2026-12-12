@@ -5,6 +5,15 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.3.19 — 2026-12-12 — Prabhudatt
+
+Added the internal handoff note to `.gitignore` so it stays local.
+
+### Changed
+
+- `.gitignore`: ignores `future_changelog.md` alongside the other internal
+  handoff/migration docs.
+
 ## v1.3.18 — 2026-12-12 — OpenAI ChatGPT
 
 Fixed QLoRA training failure with gradient checkpointing.
