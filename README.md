@@ -1,179 +1,183 @@
-# ETB credit card customer categoriser (MLX / QLoRA fine-tuning)
+# ETB Credit Card Customer Categorisation
 
-Fine-tunes a small open-source LLM with MLX + LoRA to read a serialized credit card ETB
-customer record and generate **Thoughts** (short rationale) followed by a **Category**.
-Also includes an **XGBoost narration layer** for production: XGBoost drives decisions,
-LLM (or deterministic templates) provides rationale only when needed.
-The original MLX workflow runs locally on Apple Silicon. An alternate Transformers/PEFT
-QLoRA backend supports CUDA runtimes such as Google Colab.
+A synthetic benchmark for categorising existing-to-bank (ETB) credit-card
+customers from account and payment behaviour. The project compares an
+interpretable XGBoost baseline with a fine-tuned Qwen3 0.6B language model, and
+demonstrates inference paths that keep the category decision in XGBoost.
 
-## Interactive notebook
+All records and labels are synthetic. Labels are assigned by rules over the
+same features supplied to the models, so strong scores measure reproduction of
+those rules—not real-world credit-risk performance.
 
-`ETB_LLM_Categoriser.ipynb` is the **single control surface**: configure and run
-every stage, then inspect each output, without touching a terminal or editing
-Python files.
+## Start here
 
-### Run it in VS Code
+- **ETB (existing-to-bank):** a customer who already has a relationship with
+  the bank.
+- **Category:** one of six behaviour groups assigned by ordered rules.
+- **Rationale:** a short explanation citing facts from the customer record.
+- **Baseline:** a structured-data model used as a point of comparison.
 
-1. `pip install -r requirements.txt` (installs `ipykernel`, `jupyterlab`,
-   `matplotlib` alongside the project dependencies).
-2. Open `ETB_LLM_Categoriser.ipynb` in VS Code and pick the **etb-llm**
-   interpreter as the kernel (top-right kernel picker).
-3. Go to **Part A — Control panel** and edit the settings cell:
-   `N_CUSTOMERS`, `SEED`, `REGENERATE_RAW`, the `RUN_*` stage switches, and the
-   LoRA/evaluation parameters.
-4. Run **Apply settings**, then **Run selected stages**. Disabled stages print a
-   skip line, so read-only inspection is the default.
-5. Continue down the notebook: sections 1–10 load and visualize whatever the
-   stages produced.
+The core question is whether a small fine-tuned language model can return the
+required category and a concise, fact-grounded rationale, compared with a
+tabular classifier. Since the labels come from rules over the model inputs,
+this is a pipeline and method benchmark, not evidence that the categories
+predict actual defaults or losses.
 
-The stages call the same scripts as the CLI, so outputs are identical. Every
-setting is mirrored to `ETB_*` environment variables, which `config.py` reads;
-command-line flags still work and still win. Fine-tuning and evaluation only
-start when you run the F.1 cell.
+## The workflow
 
-The notebook supports a single model, **Qwen3 0.6B**. The original plan compared
-Qwen3 0.6B with Qwen2.5 1.5B, but local hardware and memory limits ruled out
-completing both full runs, so the project moved to Qwen3 0.6B only.
+| Part | Purpose | Main output |
+|---|---|---|
+| **A** | Configure local paths, stages, and model run | Notebook controls |
+| **B** | Load and inspect synthetic customer records | Schema and data checks |
+| **C** | Apply ordered category rules | Labels and factual snippets |
+| **D** | Serialize examples and create stratified splits | Parquet and chat JSONL |
+| **E** | Establish the structured-data benchmark | XGBoost metrics |
+| **F** | Optionally fine-tune Qwen3 0.6B | LoRA adapter and evaluation |
+| **G** | Compare results on shared held-out rows | Metrics and error analysis |
+| **H–J** | Inspect examples and inference alternatives | Narration and hybrid output |
+| **K** | Summarise results and limitations | Findings and next steps |
 
-### Training on Google Colab (one-off)
+**Flow:** synthetic customer data → ordered rule labels → train/validation/test
+splits → XGBoost baseline and Qwen3 fine-tuning → held-out evaluation →
+inference demonstrations.
 
-The Qwen3 0.6B run behind the current reports was trained on a Colab GPU runtime
-with the QLoRA backend, using the same prepared data, because the full run did
-not fit in local memory. Its adapters and reports were copied back into
-`trained_output/model_runs/qwen3_0_6b/`.
+The canonical notebook is [`ETB_LLM_Categoriser.ipynb`](ETB_LLM_Categoriser.ipynb).
+The earlier notebook is archived under `bin/` and is excluded from Git.
 
-The notebook itself is local-only: it does not clone repositories, install
-packages, authenticate, or transfer files. `colab_drive.py`,
-`training/train_qlora.py`, `evaluation/evaluate_qlora.py`, and
-`requirements-colab.txt` remain in the repository for anyone re-running that
-Colab path manually; the notebook does not use them.
+## Run the notebook
 
-### The Colab-trained adapter (optional, not used by the notebook)
+The notebook is the main control surface. It can inspect existing artifacts
+without rerunning data generation or training.
 
-The PEFT adapter from the Colab run is kept at
-`trained_output/model_runs/qwen3_0_6b/colab_qlora/adapters/`. It was fitted on
-the bfloat16 base, so MLX needs that precision; the 4-bit checkpoint keeps the
-output format but loses the category.
+1. Create the environment and install dependencies (Python 3.12 is recommended;
+   MLX requires Apple Silicon):
 
-The local bfloat16 copies were deleted to save space. To rebuild them, download
-the snapshot and convert it:
+   ```bash
+   conda create -n etb-llm python=3.12 -y
+   conda activate etb-llm
+   pip install -r requirements.txt
+   ```
 
-```bash
-python input_model/download_model.py --repo Qwen/Qwen3-0.6B
-mlx_lm convert --hf-path input_model/Qwen3-0.6B \
-    --mlx-path input_model/Qwen3-0.6B-bf16 --dtype bfloat16
-python training/convert_peft_adapter.py --model input_model/Qwen3-0.6B-bf16
-```
+2. Open `ETB_LLM_Categoriser.ipynb` in JupyterLab or VS Code and select the
+   `etb-llm` kernel.
+3. Run the setup cells at the beginning, then review **Part A — Control panel**.
+4. Set the desired `RUN_*` switches and run the settings and stage cells.
+   Generation preserves existing raw data unless regeneration is explicitly
+   enabled.
+5. Continue through the notebook to inspect the tables, plots, model reports,
+   and inference examples.
 
-The notebook does not use this path. Part J runs the adapter trained locally on
-`input_model/Qwen3-0.6B-4bit/`.
+Fine-tuning and evaluation are opt-in. The Part F.1 cell only starts them when
+`RUN_FINE_TUNING=True`; leave it disabled to inspect saved artifacts without
+overwriting them.
 
-## Folders
+## Run stages from the command line
 
-| Folder | Purpose |
-|---|---|
-| `input_model/` | Optional MLX base model folder (`config.json` + `*.safetensors`); not used by Colab QLoRA |
-| `trained_output/` | **Everything produced**: model-specific adapters, reports, baseline, and logs |
-| `data_generation/` | Step 1: synthetic customers |
-| `labelling/` | Step 2: category rules (`rules.py` holds the taxonomy) |
-| `dataset_prep/` | Step 3: serialize rows to text, split, write training files |
-| `baseline/` | Step 4: XGBoost baseline |
-| `training/` | Step 5: LoRA training |
-| `evaluation/` | Steps 6-7: score the model, print thoughts + final text |
-| `inference/` | Classify a single customer |
-| `data/` | Intermediate files (raw, labelled, processed, mlx) |
-| `config.py` / `utils.py` | Settings and shared helpers |
-
-## Quick start
+Install the environment and select stages as needed:
 
 ```bash
-# Python 3.12 recommended (3.11-3.14 supported; mlx-lm needs >=3.11)
-conda create -n etb-llm python=3.12 -y
-conda activate etb-llm
-pip install -r requirements.txt
-
-# get the model into input_model/ (or paste your own folder there)
-python input_model/download_model.py --repo mlx-community/Qwen3-0.6B-4bit   # model used by the notebook
-
-python run_all.py                                    # all steps (6k customers, ~2 epochs training)
-# or one step at a time:
-python data_generation/generate_data.py              # 6k customers -> data/raw/customers.parquet
+python data_generation/generate_data.py
 python labelling/label_data.py
 python dataset_prep/build_dataset.py
 python baseline/xgb_baseline.py
-python training/train_lora.py                        # 2100 iters, batch 4, ~1 hr on M2 16GB
+python training/train_lora.py
 python evaluation/evaluate.py
 python evaluation/show_examples.py --n 5
 python inference/predict.py
 ```
 
-`python run_all.py --skip-training --skip-eval` runs only the data and baseline steps
-(works on any machine, no MLX needed).
+The notebook can launch the data stages and streams their logs. The project also
+has `run_all.py` for running the stages in order; it includes training and
+evaluation unless skipped:
 
-**Current defaults (config.py):** 6,000 synthetic customers; LoRA training 2,100 iterations
-(≈2 epochs on 4.2k train examples), batch size 4, max sequence length 512.
-
-## Using your own data
-
-Put a Parquet or CSV file at `data/raw/customers.parquet` or `data/raw/customers.csv`
-(the generator will not overwrite existing data). Parquet is preferred; CSV is
-still read as a fallback. Columns:
-
-`customer_id, tenure_months, cc_limit, util_pct, spend_6m, spend_trend_pct, n_txn_6m,
-top_merchants ("A|B|C"), pay_behaviour (full/partial/minimum), repay_ratio_pct, autopay,
-has_savings, savings_avg_bal, salary_credit, digital_share_pct, intl_share_pct,
-cash_adv_6m, emi_active, dpd_12m`
-
-Then edit `labelling/rules.py` and `CATEGORIES` in `config.py` to your taxonomy, or replace
-the rules with labels from clustering / expert review. Use masked data only, on approved machines.
-
-## Production architecture: XGBoost narration layer
-
-For production use, the recommended path is **XGBoost as the decision-maker** with
-narrative rationale generated only when needed:
-
-```python
-from inference.narration_layer import NarrationLayer
-from inference.hybrid_predictor import HybridPredictor
-
-# XGBoost only (fast, deterministic, no LLM required)
-narrator = NarrationLayer()
-result = narrator.narrate(customer_dict)
-print(result["category"], result["confidence"], result["rationale"])
-
-# Hybrid: XGBoost primary + LLM for uncertain cases
-predictor = HybridPredictor(llm_threshold=0.7)
-result = predictor.predict(customer_dict, use_llm_if_uncertain=True)
+```bash
+python run_all.py --skip-training --skip-eval
 ```
 
-| Component | Role | When to use |
-|-----------|------|-------------|
-| `NarrationLayer` | XGBoost + template rationale | Production, high-volume, compliance-friendly |
-| `HybridPredictor` | XGBoost + LLM fallback | Ambiguous cases, human-in-the-loop review |
-| `train_lora.py` + `evaluate.py` | Pure LLM approach | Research, rationale quality comparison |
+The pipeline's default scale is 6,000 customers. Training uses Qwen3 0.6B and
+can be memory-intensive. For the saved run described by the notebook, the
+adapter and reports were produced on a Colab GPU using the Transformers/PEFT
+QLoRA path. The local notebook uses MLX and does not automatically recreate
+that Colab run.
 
-**Why this architecture:**
-- XGBoost is near-perfect on this tabular data (99.9% synthetic accuracy)
-- Templates give factually correct rationales grounded in feature values
-- LLM is used selectively where XGBoost confidence is low (<70%)
-- No LLM dependency for routine predictions
+## Inference options
 
-## Other MLX models
+For the production-style examples, XGBoost decides the category. A deterministic
+narration layer creates a rationale, or a hybrid path can request LLM rationale
+assistance for low-confidence predictions.
 
-Any MLX-format model works. Paste its folder into `input_model/` or run
-`python input_model/download_model.py --repo mlx-community/Qwen2.5-3B-Instruct-4bit`.
-If several model folders are present, the first alphabetically is used; pass `--model PATH` to choose.
+| Component | Category decision | Rationale |
+|---|---|---|
+| `NarrationLayer` | XGBoost | Deterministic, rule-grounded text |
+| `HybridPredictor` | XGBoost | LLM fallback below the confidence threshold |
+| Fine-tuned LLM path | LLM | Model generates category and rationale |
 
-## Troubleshooting
+These are demonstration paths for a synthetic task, not a validated lending
+system.
 
-- Out of memory: `python training/train_lora.py --batch-size 2 --max-seq-length 384 --grad-checkpoint`
-- `--mask-prompt` not recognised: `pip install -U mlx-lm`, or add `--no-mask-prompt`.
-- No MLX on this machine: it needs Apple Silicon (arm64 macOS).
+## Repository map
 
-## Caveats
+| Path | Purpose |
+|---|---|
+| `ETB_LLM_Categoriser.ipynb` | Main interactive notebook and analysis |
+| `config.py` | Shared paths, categories, prompts, and run settings |
+| `data_generation/` | Synthetic customer feature generator |
+| `labelling/` | Ordered category rules and label script |
+| `dataset_prep/` | Dataset serialization and split creation |
+| `baseline/` | XGBoost features and benchmark |
+| `training/` | MLX LoRA and Transformers/PEFT QLoRA scripts |
+| `evaluation/` | Metrics, reports, and plotting helpers |
+| `inference/` | XGBoost narration, hybrid, and single-record paths |
+| `data/` | Local raw, labelled, processed, and MLX datasets |
+| `input_model/` | Optional downloaded base model |
+| `trained_output/` | Local adapters, reports, models, and logs |
+| `tests/` | Unit tests for project components |
 
-- Synthetic labels are produced by rules over the same features, so scores (XGBoost especially) are
-  inflated. The synthetic run only proves the pipeline works.
-- The generated Thoughts are learned explanations, not a faithful trace of the decision.
-  `grounded` in the evaluation only checks that cited numbers appear in the input.
+Generated datasets, model weights, training outputs, session exports, Jupyter
+checkpoints, logs, and archived notebooks are excluded by `.gitignore`. The
+small `README.md` files under `input_model/` and `trained_output/` explain those
+local artifact folders.
+
+## Data and model safety
+
+- Use synthetic or appropriately masked data only, on approved machines.
+- Do not commit customer data, model weights, adapters, or credentials.
+- The generator does not overwrite an existing raw dataset unless forced.
+- Keep category names aligned between `config.py` and `labelling/rules.py`.
+- Inspect the rules and feature definitions before interpreting benchmark
+  results as anything beyond rule reproduction.
+
+## Limitations
+
+- Categories are generated by rules over the same synthetic features supplied
+  to the models; benchmark scores can therefore be inflated.
+- Synthetic data do not establish performance on real customers or real credit
+  outcomes.
+- Generated rationales are not necessarily faithful explanations of the
+  model's internal decision. Numeric grounding checks only whether cited
+  numbers appear in the input.
+- Hardware, library versions, and the saved run's Colab provenance can affect
+  reproducibility.
+
+## Acknowledgements
+
+### OpenAI ChatGPT
+
+Used through the OpenCode coding agent to help revise the research notebook and
+project documentation; add implementation-matched equations and explanations;
+adjust notebook chart formatting; inspect the benchmark repository's DPD and
+transaction-timing approach; and review `.gitignore` coverage. Changes were
+reviewed and validated in the working project. The author remains responsible
+for the implementation, data, model runs, and interpretation.
+
+### AI tool reference
+
+- OpenAI. (2026). *ChatGPT* [Large language model], accessed through OpenCode.
+  https://openai.com/chatgpt/
+
+## Data disclaimer
+
+All customer records and category labels are synthetic. They do not represent
+actual customers, institutions, or credit decisions. Results are conditional
+on the project's assumptions and should not be generalised without independent
+validation.

@@ -5,6 +5,9 @@ __pycache__/
 .venv/
 venv/
 
+# Jupyter
+.ipynb_checkpoints/
+
 # macOS
 .DS_Store
 
@@ -26,8 +29,12 @@ trained_output/*
 !trained_output/README.md
 
 # Session exports may contain conversation or tool data
-sessions/*
+sessions/
 !sessions/.gitkeep
+
+# Archived notebooks and local run logs
+bin/
+*.log
 
 # Internal agent handoff / migration docs (not for public repo)
 PARQUET_MIGRATION.md

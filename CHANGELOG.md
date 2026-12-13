@@ -5,6 +5,83 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
+Reviewed `.gitignore` coverage against local generated artifacts and refreshed
+the README into a benchmark-style project guide with workflow, setup, repository
+map, safety notes, limitations, and an OpenAI ChatGPT acknowledgement.
+
+### Changed
+
+- `.gitignore`: ignore Jupyter checkpoints, the archived `bin/` notebook,
+  session exports, and local `.log` files.
+- `README.md`: replaced the older quick-start-focused guide with a fuller
+  explanation of the synthetic benchmark, notebook/CLI workflows, inference
+  options, repository layout, limitations, and AI assistance.
+
+### Verified
+
+- Confirmed generated data, models, run artifacts, session exports, notebook
+  checkpoints, and the archived notebook are ignored.
+- `git diff --check` passes for `.gitignore` and `README.md`.
+
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
+Expanded the notebook into a more complete, readable research-style report and
+recorded recent notebook and README changes.
+
+### Changed
+
+- `ETB_LLM_Categoriser.ipynb`:
+  - Added a document-style opening with project overview, research questions,
+    workflow map, evaluation approach, scope, and limitations.
+  - Expanded Part K with a results table, per-class Qwen3 findings, inference
+    examples, Colab-versus-local training provenance, interpretation, and
+    concrete next steps. Kept existing code cells and saved outputs.
+  - Updated Part A/F/G descriptions to clarify the opt-in local MLX training
+    switch and that the currently inspected adapter/reports came from Colab.
+  - Added Part H text clarifying that saved prediction examples are inspected
+    separately from the editable single-customer inference demo.
+  - Updated the XGBoost feature-importance plot to display four decimal places.
+  - Standardised notebook chart colors and formatting; set F.1.2/G.2 confusion
+    matrices to 14×9 and expanded prediction text column display width to 1000 px.
+- `evaluation/plots.py`: added an optional figure-size argument and applied the
+  notebook diverging palette to shared confusion-matrix plots.
+  - Moved F.1.2's prediction preview, normalized confusion matrix, and
+    misclassification review into Part G, splitting G.2 into G.2.1 and G.2.2;
+    removed the redundant F.1 results-visualization cells.
+  - Added a label inspection cell and refined saved example displays; the
+    notebook currently contains 68 cells.
+- `README.md`: clarified that Qwen3 fine-tuning and evaluation start only when
+  the Part F.1 cell runs with `RUN_FINE_TUNING=True`, whose default is `False`.
+
+### Verified
+
+- Current notebook parses as JSON and has no saved error outputs.
+- Existing execution outputs show XGBoost feature-importance labels formatted
+  with `fmt="%.4f"`.
+- No files have been pushed.
+
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
+- Archived the previous `ETB_LLM_Categoriser.ipynb` at
+  `bin/ETB_LLM_Categoriser.ipynb`.
+- Promoted `ETB_LLM_Categoriser_v2.ipynb` to the canonical
+  `ETB_LLM_Categoriser.ipynb` filename.
+- Verified both notebook files remain valid JSON after the move.
+
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
+Added implementation-aligned calculation notes and equations to
+`ETB_LLM_Categoriser_v2.ipynb`, including synthetic feature construction,
+ordered rule labels, category summaries, stratified split sizes, XGBoost inputs
+and metrics, LoRA updates, confusion-matrix normalization, confidence-based
+LLM fallback, and greedy decoding. No notebook code or outputs were changed.
+
+- `ETB_LLM_Categoriser.ipynb` B.1.2: histogram x-axes now use compact `1k`
+  notation for plotted ranges reaching at least 1,000; smaller ranges retain
+  ordinary numeric ticks.
+
 ## v1.3.28 — 2026-12-12 — Prabhudatt
 
 Fixed the blank workflow diagram in Part A.

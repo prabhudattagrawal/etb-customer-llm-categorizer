@@ -25,14 +25,16 @@ def normalized_confusion(predictions, prediction_col, labels=None):
     return matrix.reindex(index=ordered, columns=ordered, fill_value=0)
 
 
-def plot_confusion_matrix(predictions, prediction_col, title, labels=None):
+def plot_confusion_matrix(predictions, prediction_col, title, labels=None, figsize=None):
     """Draw a row-normalized confusion matrix with percentage annotations."""
     import matplotlib.pyplot as plt
 
     matrix = normalized_confusion(predictions, prediction_col, labels)
     ordered = list(matrix.index)
-    fig, ax = plt.subplots(figsize=(max(8, len(ordered) * 1.35), max(6, len(ordered) * 1.05)))
-    image = ax.imshow(matrix.to_numpy(), cmap="Blues", vmin=0, vmax=1)
+    if figsize is None:
+        figsize = (max(8, len(ordered) * 1.35), max(6, len(ordered) * 1.05))
+    fig, ax = plt.subplots(figsize=figsize)
+    image = ax.imshow(matrix.to_numpy(), cmap="RdBu_r", vmin=0, vmax=1)
     ax.set_xticks(range(len(ordered)), labels=ordered, rotation=35, ha="right")
     ax.set_yticks(range(len(ordered)), labels=ordered)
     ax.set_xlabel("Predicted category")
