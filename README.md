@@ -175,6 +175,20 @@ for the implementation, data, model runs, and interpretation.
 - OpenAI. (2026). *ChatGPT* [Large language model], accessed through OpenCode.
   https://openai.com/chatgpt/
 
+### Model and platform acknowledgements
+
+- Hugging Face, Inc. — Transformers ecosystem and model distribution platform.
+  https://huggingface.co/
+- Qwen team, Alibaba Cloud — Qwen3 0.6B base language model used in this
+  project. https://huggingface.co/Qwen/Qwen3-0.6B
+
+## Open-source license
+
+This project is released under the MIT License; see [`LICENSE`](LICENSE).
+The license applies to this repository's original code and documentation, not
+to third-party models or dependencies. The Qwen3 0.6B model and other external
+components remain subject to their own licenses and terms.
+
 ## Data disclaimer
 
 All customer records and category labels are synthetic. They do not represent

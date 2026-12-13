@@ -7,6 +7,17 @@ minor version for project milestones. Keep attribution in the version heading:
 
 ## Unreleased — 2026-12-13 — OpenAI ChatGPT
 
+Added an MIT `LICENSE` file and documented the open-source license in the
+README, clarifying that third-party models and dependencies retain their own
+license terms.
+
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
+Added Hugging Face and the Qwen team to the README acknowledgements, with links
+to the platform and Qwen3 0.6B model.
+
+## Unreleased — 2026-12-13 — OpenAI ChatGPT
+
 Reviewed `.gitignore` coverage against local generated artifacts and refreshed
 the README into a benchmark-style project guide with workflow, setup, repository
 map, safety notes, limitations, and an OpenAI ChatGPT acknowledgement.
