@@ -1,8 +1,9 @@
 """Step 5: LoRA fine-tune with MLX (Apple Silicon).
 
 Reads the base model from input_model/ and data from data/mlx/.
-By default, writes the adapter to trained_output/adapters/ and a log to
-trained_output/logs/. Use --adapter-path and --log-path for model-specific runs.
+By default, writes the adapter to trained_output/model_runs/qwen3_0_6b/adapters/
+and a log to trained_output/model_runs/qwen3_0_6b/logs/. Use --adapter-path and
+--log-path for other runs.
 
 Out of memory? Try:  --batch-size 2 --max-seq-length 384 --grad-checkpoint
 """

@@ -4,9 +4,13 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+*.pytest_cache/
+.coverage
+htmlcov/
 
 # Jupyter
 .ipynb_checkpoints/
+*.ipynb.json
 
 # macOS
 .DS_Store
@@ -28,16 +32,20 @@ input_model/*
 trained_output/*
 !trained_output/README.md
 
+# Local run logs
+*.log
+logs/
+
 # Session exports may contain conversation or tool data
 sessions/
 !sessions/.gitkeep
 
-# Archived notebooks and local run logs
+# Archived notebooks
 bin/
-*.log
+!bin/.gitkeep
 
-# Internal agent handoff / migration docs (not for public repo)
-PARQUET_MIGRATION.md
-PARQUET_PIPELINE_CHANGELOG_FOR_AGENT.md
-project_plan_agent.md
-future_changelog.md
+# Environment and IDE
+.env
+.env.local
+.vscode/
+.idea/

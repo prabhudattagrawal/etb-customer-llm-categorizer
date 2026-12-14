@@ -1,6 +1,6 @@
 """Step 7: print input, the model's Thoughts + Category, and the true label for a few customers.
 
-Reads trained_output/reports/eval_predictions.csv (created by evaluate.py).
+Reads the qwen3_0_6b run's reports/eval_predictions.csv (created by evaluate.py).
 """
 import argparse
 import sys

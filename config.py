@@ -27,10 +27,11 @@ ROOT = Path(__file__).resolve().parent
 # Folders
 INPUT_MODEL_DIR = ROOT / "input_model"          # paste the base model here
 OUTPUT_DIR = ROOT / "trained_output"            # everything trained / evaluated lands here
-ADAPTER_DIR = OUTPUT_DIR / "adapters"
-REPORT_DIR = OUTPUT_DIR / "reports"
+MODEL_RUN_DIR = OUTPUT_DIR / "model_runs" / "qwen3_0_6b"
+ADAPTER_DIR = MODEL_RUN_DIR / "adapters"
+REPORT_DIR = MODEL_RUN_DIR / "reports"
 BASELINE_DIR = OUTPUT_DIR / "baseline"
-LOG_DIR = OUTPUT_DIR / "logs"
+LOG_DIR = MODEL_RUN_DIR / "logs"
 DATA_DIR = ROOT / "data"
 
 # Data files

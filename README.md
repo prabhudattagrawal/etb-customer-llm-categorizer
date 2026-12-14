@@ -71,6 +71,27 @@ Fine-tuning and evaluation are opt-in. The Part F.1 cell only starts them when
 `RUN_FINE_TUNING=True`; leave it disabled to inspect saved artifacts without
 overwriting them.
 
+### Run everything in one shot
+
+With the control panel set to run all stages and `RUN_FINE_TUNING=True`, the whole
+pipeline (data → labels → splits → XGBoost → LoRA training → evaluation → LoRA
+inspection notebook) executes with one command:
+
+```bash
+cd /path/to/etb_llm_project
+/opt/anaconda3/envs/etb-llm/bin/python -m nbconvert \
+  --to notebook --execute --inplace \
+  --ExecutePreprocessor.timeout=14400 \
+  --ExecutePreprocessor.kernel_name=etb-llm \
+  ETB_LLM_Categoriser.ipynb
+```
+
+The notebook ends by executing `ETB_LoRA_Inspection.ipynb` when
+`RUN_LORA_INSPECTION=True`; its figures read `trained_output/model_runs/qwen3_0_6b`
+directly, so no run key needs editing. If the base model folder is missing, the
+notebook downloads `mlx-community/Qwen3-0.6B-4bit` first. Expect roughly
+1.5–2 hours on an M2.
+
 ## Run stages from the command line
 
 Install the environment and select stages as needed:
@@ -86,19 +107,14 @@ python evaluation/show_examples.py --n 5
 python inference/predict.py
 ```
 
-The notebook can launch the data stages and streams their logs. The project also
-has `run_all.py` for running the stages in order; it includes training and
-evaluation unless skipped:
+The notebook can launch the data stages and streams their logs. Running the
+individual scripts by hand is supported, and the training, evaluation, and
+inference scripts default to the `qwen3_0_6b` run folder under
+`trained_output/model_runs/`.
 
-```bash
-python run_all.py --skip-training --skip-eval
-```
-
-The pipeline's default scale is 6,000 customers. Training uses Qwen3 0.6B and
-can be memory-intensive. For the saved run described by the notebook, the
-adapter and reports were produced on a Colab GPU using the Transformers/PEFT
-QLoRA path. The local notebook uses MLX and does not automatically recreate
-that Colab run.
+The pipeline's default scale is 6,000 customers. Training uses Qwen3 0.6B with
+MLX on Apple Silicon; batch 2, sequence length 384 and gradient checkpointing are
+the low-memory defaults chosen by the notebook's control panel.
 
 ## Inference options
 
@@ -120,17 +136,19 @@ system.
 | Path | Purpose |
 |---|---|
 | `ETB_LLM_Categoriser.ipynb` | Main interactive notebook and analysis |
+| `ETB_LoRA_Inspection.ipynb` | Six adapter views for the run the categoriser wrote |
+| `visualization/` | Shared chart theme, run discovery, figures, and headless report |
 | `config.py` | Shared paths, categories, prompts, and run settings |
 | `data_generation/` | Synthetic customer feature generator |
 | `labelling/` | Ordered category rules and label script |
 | `dataset_prep/` | Dataset serialization and split creation |
 | `baseline/` | XGBoost features and benchmark |
-| `training/` | MLX LoRA and Transformers/PEFT QLoRA scripts |
+| `training/` | MLX LoRA trainer |
 | `evaluation/` | Metrics, reports, and plotting helpers |
 | `inference/` | XGBoost narration, hybrid, and single-record paths |
 | `data/` | Local raw, labelled, processed, and MLX datasets |
-| `input_model/` | Optional downloaded base model |
-| `trained_output/` | Local adapters, reports, models, and logs |
+| `input_model/` | Downloaded base model (gitignored) |
+| `trained_output/` | Local adapters, reports, models, and logs (gitignored) |
 | `tests/` | Unit tests for project components |
 
 Generated datasets, model weights, training outputs, session exports, Jupyter
@@ -156,7 +174,7 @@ local artifact folders.
 - Generated rationales are not necessarily faithful explanations of the
   model's internal decision. Numeric grounding checks only whether cited
   numbers appear in the input.
-- Hardware, library versions, and the saved run's Colab provenance can affect
+- Hardware, library versions, and the provenance reported in Part K can affect
   reproducibility.
 
 ## Acknowledgements

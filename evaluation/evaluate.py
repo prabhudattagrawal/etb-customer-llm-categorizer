@@ -1,6 +1,6 @@
 """Step 6: generate Thoughts + Category for held-out customers and score them.
 
-Outputs (trained_output/reports/ by default): metrics.json,
+Outputs (the qwen3_0_6b run's reports/ by default): metrics.json,
 eval_predictions.csv, classification_report.txt, confusion_matrix.csv.
 Use --adapter-path and --output-dir for model-specific runs.
 """
@@ -58,9 +58,34 @@ def main():
     ev["llm_pred"] = [parse_category(o) for o in outs]
     ev["grounded"] = [grounded(o, p) for o, p in zip(outs, ev["prompt_text"])]
 
-    base_p = config.BASELINE_DIR / "test_predictions.csv"
-    if base_p.exists():
-        ev = ev.merge(pd.read_csv(base_p)[["customer_id", "xgb_pred"]], on="customer_id", how="left")
+    # Train XGBoost on the current split files every time. The baseline CLI
+    # saves to the shared baseline folder, which may contain predictions from
+    # a different seed/dataset; do not trust that cache for this comparison.
+    from baseline.features import feature_matrix
+    from sklearn.preprocessing import LabelEncoder
+    from xgboost import XGBClassifier
+
+    train_parquet = config.PROCESSED_DIR / "train.parquet"
+    train_csv = config.PROCESSED_DIR / "train.csv"
+    if train_parquet.exists():
+        train = pd.read_parquet(train_parquet, engine="pyarrow")
+    elif train_csv.exists():
+        train = pd.read_csv(train_csv)
+    else:
+        raise SystemExit("Run dataset_prep/build_dataset.py first; training split is missing.")
+
+    label_encoder = LabelEncoder().fit(config.CATEGORIES)
+    xgb_model = XGBClassifier(
+        n_estimators=200,
+        max_depth=4,
+        learning_rate=0.1,
+        n_jobs=-1,
+        random_state=config.SEED,
+    )
+    xgb_model.fit(feature_matrix(train), label_encoder.transform(train["category"]))
+    ev["xgb_pred"] = label_encoder.inverse_transform(
+        xgb_model.predict(feature_matrix(ev))
+    )
 
     metrics = {
         "n_evaluated": len(ev),
