@@ -9,10 +9,36 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
+from sklearn.preprocessing import LabelEncoder
+from xgboost import XGBClassifier
 
 import colab_qlora_config as config
+from baseline.features import feature_matrix
 from colab_qlora_utils import load_4bit_model
 from utils import grounded, parse_category
+
+
+def baseline_predictions(frame):
+    """Refit the XGBoost baseline on the current split and score the evaluated rows.
+
+    Uses the same train split and hyperparameters as ``baseline/xgb_baseline.py``,
+    so the paired comparison does not depend on a saved ``test_predictions.csv``.
+    """
+    train_parquet = config.PROCESSED_DIR / "train.parquet"
+    train_csv = config.PROCESSED_DIR / "train.csv"
+    if train_parquet.is_file():
+        train = pd.read_parquet(train_parquet, engine="pyarrow")
+    elif train_csv.is_file():
+        train = pd.read_csv(train_csv)
+    else:
+        print("baseline skipped: train split missing", flush=True)
+        return None
+
+    encoder = LabelEncoder().fit(config.CATEGORIES)
+    model = XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.1,
+                          n_jobs=-1, random_state=config.SEED)
+    model.fit(feature_matrix(train), encoder.transform(train["category"]))
+    return encoder.inverse_transform(model.predict(feature_matrix(frame)))
 
 
 def main():
@@ -73,13 +99,9 @@ def main():
         for output, prompt in zip(outputs, evaluated["prompt_text"])
     ]
 
-    baseline_path = config.BASELINE_DIR / "test_predictions.csv"
-    if baseline_path.is_file():
-        evaluated = evaluated.merge(
-            pd.read_csv(baseline_path)[["customer_id", "xgb_pred"]],
-            on="customer_id",
-            how="left",
-        )
+    xgb_pred = baseline_predictions(evaluated)
+    if xgb_pred is not None:
+        evaluated["xgb_pred"] = xgb_pred
 
     metrics = {
         "n_evaluated": len(evaluated),
