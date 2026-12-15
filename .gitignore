@@ -49,3 +49,6 @@ bin/
 .env.local
 .vscode/
 .idea/
+
+# Anaconda Navigator bookkeeping written into the working directory
+anaconda_projects/
