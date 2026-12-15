@@ -116,6 +116,16 @@ The pipeline's default scale is 6,000 customers. Training uses Qwen3 0.6B with
 MLX on Apple Silicon; batch 2, sequence length 384 and gradient checkpointing are
 the low-memory defaults chosen by the notebook's control panel.
 
+## Colab QLoRA backend
+
+A CUDA backend trains the same task with Transformers, PEFT, and bitsandbytes on
+a free Colab T4, for models larger than the local 0.6B. The processed dataset
+ships with the repository and evaluation refits the XGBoost baseline in-process,
+so a fresh clone runs end-to-end. Setup, commands, and troubleshooting are in
+[`docs/colab-qlora.md`](docs/colab-qlora.md). The Qwen2.5 1.5B results and
+adapter inspection are in
+[`Qwen25_Comparison.ipynb`](Qwen25_Comparison.ipynb).
+
 ## Inference options
 
 For the production-style examples, XGBoost decides the category. A deterministic
@@ -137,24 +147,28 @@ system.
 |---|---|
 | `ETB_LLM_Categoriser.ipynb` | Main interactive notebook and analysis |
 | `ETB_LoRA_Inspection.ipynb` | Six adapter views for the run the categoriser wrote |
+| `Qwen25_Comparison.ipynb` | Qwen2.5 1.5B Colab results and adapter inspection |
 | `visualization/` | Shared chart theme, run discovery, figures, and headless report |
 | `config.py` | Shared paths, categories, prompts, and run settings |
 | `data_generation/` | Synthetic customer feature generator |
 | `labelling/` | Ordered category rules and label script |
 | `dataset_prep/` | Dataset serialization and split creation |
 | `baseline/` | XGBoost features and benchmark |
-| `training/` | MLX LoRA trainer |
-| `evaluation/` | Metrics, reports, and plotting helpers |
+| `training/` | MLX LoRA trainer and the Colab QLoRA trainer |
+| `evaluation/` | Metrics, reports, plotting helpers, and QLoRA evaluation |
 | `inference/` | XGBoost narration, hybrid, and single-record paths |
-| `data/` | Local raw, labelled, processed, and MLX datasets |
+| `scripts/` | Colab Drive sync helper |
+| `docs/` | Images and the Colab QLoRA guide |
+| `data/` | Tracked Parquet/JSONL dataset; CSV mirrors stay local |
 | `input_model/` | Downloaded base model (gitignored) |
 | `trained_output/` | Local adapters, reports, models, and logs (gitignored) |
 | `tests/` | Unit tests for project components |
 
-Generated datasets, model weights, training outputs, session exports, Jupyter
+CSV mirrors, model weights, training outputs, session exports, Jupyter
 checkpoints, logs, and archived notebooks are excluded by `.gitignore`. The
-small `README.md` files under `input_model/` and `trained_output/` explain those
-local artifact folders.
+Parquet and JSONL data payloads are tracked so a clone reproduces the benchmark.
+The small `README.md` files under `input_model/` and `trained_output/` explain
+those local artifact folders.
 
 ## Data and model safety
 

@@ -5,6 +5,43 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.4.0 — 2026-12-15 — Prabhudatt
+
+Added a CUDA QLoRA backend and the Qwen2.5 1.5B results notebook, and flattened
+the separate Colab folder into the project layout.
+
+### Added
+
+- `Qwen25_Comparison.ipynb` — loads the Colab Qwen2.5 1.5B run and charts
+  accuracy against XGBoost, per-category F1, the confusion matrix, error pairs,
+  training progress, adapter geometry (visuals 2–4), and the interactive 3D
+  surface. Uses `visualization/theme.py` for palette, figure sizes, and axes.
+- `training/colab_train_qlora.py`, `training/colab_qlora_utils.py`,
+  `training/colab_qlora_config.py` — Transformers/PEFT QLoRA trainer.
+- `evaluation/colab_evaluate_qlora.py` — held-out evaluation that refits the
+  XGBoost baseline in-process instead of reading a saved prediction file.
+- `scripts/colab_sync.py` — Google Drive sync helper, now an importable package.
+- `docs/colab-qlora.md` — setup, training, evaluation, and troubleshooting guide.
+- `requirements-colab.txt` — GPU runtime dependencies.
+
+### Changed
+
+- The former `v2_testing/` contents now live in `training/`, `evaluation/`,
+  `scripts/`, and `docs/`; the folder is gone and its duplicate `utils.py` is
+  replaced by the root module.
+- `input_model/download_model.py` documents both MLX and Transformers model IDs.
+- The dataset payload (`data/raw`, `data/labelled`, `data/processed`,
+  `data/mlx` — Parquet and JSONL) is tracked, so a fresh clone runs the Colab
+  backend without regenerating or uploading data. CSV mirrors stay ignored.
+- `.gitignore` ignores `anaconda_projects/`.
+
+### Verified
+
+- XGBoost refit from `data/processed/train.parquet` reproduces the stored
+  `xgb_pred` on all 200 Qwen2.5 evaluation rows, so Part C metrics are unchanged.
+- `Qwen25_Comparison.ipynb`: 14 code cells, 0 errors, 8 figures and one Plotly
+  surface.
+
 ## v1.3.28 — 2026-12-12 — Prabhudatt
 
 Fixed the blank workflow diagram in Part A.
