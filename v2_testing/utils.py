@@ -3,9 +3,10 @@ import re
 import sys
 from pathlib import Path
 
-# Import from parent config
+# Import from v2_testing config
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import CATEGORIES
+sys.path.insert(0, str(Path(__file__).resolve().parent / "config"))
+from etb_config import CATEGORIES
 
 
 def add_root_to_path():
