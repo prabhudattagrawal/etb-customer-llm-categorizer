@@ -3,13 +3,13 @@ import argparse
 import sys
 from pathlib import Path
 
-# Ensure v2_testing/config is importable as 'etb_config'
-V2_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(V2_ROOT))
-sys.path.insert(0, str(V2_ROOT / "config"))
+# Make the project root and this folder importable without installing the package.
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "training"))
 
-import etb_config as config
-from training.qlora_utils import load_4bit_model, load_chat_rows, tokenize_chat
+import colab_qlora_config as config
+from colab_qlora_utils import load_4bit_model, load_chat_rows, tokenize_chat
 
 
 def main():

@@ -15,15 +15,11 @@ htmlcov/
 # macOS
 .DS_Store
 
-# Local customer data and generated datasets
-data/raw/*
-data/labelled/*
-data/processed/*
-data/mlx/*
-!data/raw/.gitkeep
-!data/labelled/.gitkeep
-!data/processed/.gitkeep
-!data/mlx/.gitkeep
+# Generated CSV mirrors stay local; the Parquet/JSONL payloads are tracked so the
+# Colab run clones the same dataset that produced the local benchmark.
+data/raw/*.csv
+data/labelled/*.csv
+data/processed/*.csv
 
 # Downloaded base models and generated training/evaluation artifacts
 input_model/*

@@ -5,13 +5,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "config"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-import etb_config as config
-from training.qlora_utils import load_4bit_model
+import colab_qlora_config as config
+from colab_qlora_utils import load_4bit_model
 from utils import grounded, parse_category
 
 

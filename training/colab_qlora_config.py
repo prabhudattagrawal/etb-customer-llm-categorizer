@@ -17,7 +17,7 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
-ROOT = Path(__file__).resolve().parents[1]  # project root when placed in v2_testing/config/
+ROOT = Path(__file__).resolve().parents[1]  # project root when placed in training/
 
 # Folders
 INPUT_MODEL_DIR = ROOT / "input_model"          # Hugging Face model snapshots
