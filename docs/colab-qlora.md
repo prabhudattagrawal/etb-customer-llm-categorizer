@@ -12,7 +12,7 @@ T4 without changing the data, prompts, or evaluation protocol.
 | Colab settings | `training/colab_qlora_config.py` |
 | Evaluation | `evaluation/colab_evaluate_qlora.py` |
 | Drive sync | `scripts/colab_sync.py` |
-| Dependencies | `requirements-colab.txt` |
+| Dependencies | `requirements.txt` |
 | Results notebook | `ETB_Qwen25_Comparison.ipynb` |
 
 The data payload ships with the repository (`data/raw`, `data/labelled`,
@@ -27,11 +27,11 @@ Run this first in a Colab notebook with a GPU runtime.
 ```python
 !git clone https://github.com/prabhudattagrawal/etb-customer-llm-categorizer.git
 %cd /content/etb-customer-llm-categorizer
-!pip install -r requirements-colab.txt
+!pip install -r requirements.txt
 !nvidia-smi
 ```
 
-`requirements-colab.txt` uses Colab's preinstalled CUDA PyTorch. It adds
+`requirements.txt` uses Colab's preinstalled CUDA PyTorch. It adds
 `scikit-learn` and `xgboost` because evaluation refits the baseline in-process.
 
 ## 2. Download the base model

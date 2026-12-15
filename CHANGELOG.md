@@ -56,7 +56,7 @@ the separate Colab folder into the project layout.
   XGBoost baseline in-process instead of reading a saved prediction file.
 - `scripts/colab_sync.py` — Google Drive sync helper, now an importable package.
 - `docs/colab-qlora.md` — setup, training, evaluation, and troubleshooting guide.
-- `requirements-colab.txt` — GPU runtime dependencies.
+- `requirements.txt` — GPU runtime dependencies.
 
 ### Changed
 

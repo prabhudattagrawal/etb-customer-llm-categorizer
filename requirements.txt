@@ -1,11 +1,27 @@
-mlx-lm
+# Core (both local MLX and Colab)
 pandas
 numpy
-scikit-learn
-xgboost
-huggingface_hub
+scikit-learn>=1.4,<2
+xgboost>=2,<4
+huggingface_hub>=0.30,<1
 pyarrow
+
+# Local MLX (Apple Silicon)
+mlx-lm
+
+# Colab GPU runtime (CUDA PyTorch preinstalled in Colab)
+# transformers>=4.51,<5
+# peft>=0.15,<1
+# bitsandbytes>=0.45,<1
+# accelerate>=1.2,<2
+# google-api-python-client>=2.100,<3
+
 # Notebook-first workflow (run every stage from ETB_LLM_Categoriser.ipynb)
 jupyterlab
 ipykernel
 matplotlib
+
+# Dev / test
+# pytest
+# black
+# ruff
