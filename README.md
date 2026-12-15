@@ -29,14 +29,14 @@ LLM scores are on 200 shared held-out rows (seed 1907); XGBoost on 500 shared ro
 
 - **ETB_LLM_Categoriser.ipynb** — main control surface: data, baseline, training, evaluation, inference
 - **ETB_LoRA_Inspection.ipynb** — six adapter views (loss, magnitudes, ΔW, checkpoints, 3D surface)
-- **Qwen25_Comparison.ipynb** — Colab QLoRA vs local MLX vs Qwen3 0.6B on 500 shared rows (Parts J, K)
+- **ETB_Qwen25_Comparison.ipynb** — Colab QLoRA vs local MLX vs Qwen3 0.6B on 500 shared rows (Parts J, K)
 
 ## Repository map
 
 ```
 ETB_LLM_Categoriser.ipynb      main interactive notebook
 ETB_LoRA_Inspection.ipynb      adapter visualisation
-Qwen25_Comparison.ipynb        Qwen2.5 results & three-way comparison
+ETB_Qwen25_Comparison.ipynb        Qwen2.5 results & three-way comparison
 visualization/                 chart theme, run discovery, headless report
 config.py                      shared paths, categories, prompts, run settings
 data_generation/               synthetic customer generator

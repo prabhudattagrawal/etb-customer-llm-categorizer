@@ -13,7 +13,7 @@ T4 without changing the data, prompts, or evaluation protocol.
 | Evaluation | `evaluation/colab_evaluate_qlora.py` |
 | Drive sync | `scripts/colab_sync.py` |
 | Dependencies | `requirements-colab.txt` |
-| Results notebook | `Qwen25_Comparison.ipynb` |
+| Results notebook | `ETB_Qwen25_Comparison.ipynb` |
 
 The data payload ships with the repository (`data/raw`, `data/labelled`,
 `data/processed`, `data/mlx` — Parquet and JSONL only), so a fresh clone already
@@ -127,7 +127,7 @@ files.download("/content/qwen25_full_run.zip")
 ```
 
 Unzip the archive under `trained_output/model_runs/qwen25_1_5b/` locally, then
-open `Qwen25_Comparison.ipynb`, which loads the reports and adapter from that
+open `ETB_Qwen25_Comparison.ipynb`, which loads the reports and adapter from that
 folder. Adapter weights are large and never committed.
 
 ## Models

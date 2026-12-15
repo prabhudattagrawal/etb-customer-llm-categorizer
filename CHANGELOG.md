@@ -16,7 +16,7 @@ comparison on 500 shared rows.
   sampled test set (refits XGBoost from `data/processed/train.parquet`), writes
   `trained_output/comparison/{comparison.csv,metrics.json}` with predictions,
   agreement matrix, and error overlap.
-- `Qwen25_Comparison.ipynb` Parts J and K — Colab QLoRA vs local MLX on the same
+- `ETB_Qwen25_Comparison.ipynb` Parts J and K — Colab QLoRA vs local MLX on the same
   200 rows (table + chart), and XGBoost + Qwen2.5 1.5B + Qwen3 0.6B on 500
   shared rows (scores, chart, agreement heatmap, error breakdown).
 - Local MLX run `trained_output/model_runs/qwen25_1_5b_mlx/` — 2,100 iterations,
@@ -46,7 +46,7 @@ the separate Colab folder into the project layout.
 
 ### Added
 
-- `Qwen25_Comparison.ipynb` — loads the Colab Qwen2.5 1.5B run and charts
+- `ETB_Qwen25_Comparison.ipynb` — loads the Colab Qwen2.5 1.5B run and charts
   accuracy against XGBoost, per-category F1, the confusion matrix, error pairs,
   training progress, adapter geometry (visuals 2–4), and the interactive 3D
   surface. Uses `visualization/theme.py` for palette, figure sizes, and axes.
@@ -73,7 +73,7 @@ the separate Colab folder into the project layout.
 
 - XGBoost refit from `data/processed/train.parquet` reproduces the stored
   `xgb_pred` on all 200 Qwen2.5 evaluation rows, so Part C metrics are unchanged.
-- `Qwen25_Comparison.ipynb`: 14 code cells, 0 errors, 8 figures and one Plotly
+- `ETB_Qwen25_Comparison.ipynb`: 14 code cells, 0 errors, 8 figures and one Plotly
   surface.
 
 ## v1.3.28 — 2026-12-12 — Prabhudatt
