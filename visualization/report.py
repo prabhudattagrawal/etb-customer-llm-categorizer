@@ -3,8 +3,8 @@
     python -m visualization                       # the run the categoriser wrote
     python -m visualization --skip-behaviour      # parameter views only
 
-PNG charts go to ``trained_output/model_runs/qwen3_0_6b/reports/figures``; the
-3D views are written as standalone HTML as well.
+PNG charts go to the run's own ``reports/figures`` folder; the 3D views are
+written as standalone HTML as well.
 """
 import argparse
 import json
@@ -22,7 +22,7 @@ from visualization import behaviour, plots, runs
 def build(run_key=None, out_dir=None, behaviour_samples=10, with_behaviour=True):
     """Render every figure for one run. Returns {name: path} for what was written."""
     run = runs.load_run(run_key)
-    out_dir = runs.FIG_DIR if out_dir is None else Path(out_dir)
+    out_dir = runs.figure_dir(run) if out_dir is None else Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     written = {}
 

@@ -5,6 +5,40 @@ are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
 `Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
 
+## v1.4.1 — 2026-12-15 — Prabhudatt
+
+Completed the local MLX LoRA run for Qwen2.5 1.5B and the three-way model
+comparison on 500 shared rows.
+
+### Added
+
+- `evaluation/compare_models.py` — scores XGBoost and every saved LLM run on one
+  sampled test set (refits XGBoost from `data/processed/train.parquet`), writes
+  `trained_output/comparison/{comparison.csv,metrics.json}` with predictions,
+  agreement matrix, and error overlap.
+- `Qwen25_Comparison.ipynb` Parts J and K — Colab QLoRA vs local MLX on the same
+  200 rows (table + chart), and XGBoost + Qwen2.5 1.5B + Qwen3 0.6B on 500
+  shared rows (scores, chart, agreement heatmap, error breakdown).
+- Local MLX run `trained_output/model_runs/qwen25_1_5b_mlx/` — 2,100 iterations,
+  batch 2, 16 LoRA layers, rank 8, scale 20, seq-len 384, gradient checkpointing;
+  11 checkpoints, 7 visualisation views including before/after behaviour.
+
+### Changed
+
+- `.gitignore` now tracks `trained_output/comparison/` while keeping other
+  training outputs ignored.
+- `README.md` shortened by ~50%; quick-start, results table, notebook list, and
+  repo map kept; workflow tables, command listings, and acknowledgements
+  condensed.
+
+### Verified
+
+- Local Qwen2.5 MLX run: 84.5% accuracy / 0.681 macro-F1 on 200 seed-1907 rows
+  (vs Colab 95.0% / 0.926). Both LLMs 100% grounded.
+- Three-way comparison: XGBoost 99.8% / 0.998, Qwen2.5 86.4% / 0.725, Qwen3
+  80.4% / 0.617; 57 rows missed by both LLMs, 12 only by Qwen2.5.
+- Notebook validates; 36 cells, kernel `etb-llm`, all code compiles.
+
 ## v1.4.0 — 2026-12-15 — Prabhudatt
 
 Added a CUDA QLoRA backend and the Qwen2.5 1.5B results notebook, and flattened

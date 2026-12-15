@@ -23,12 +23,21 @@ from safetensors import safe_open
 import config
 
 ROOT = config.ROOT
-MODEL_RUN = ROOT / "trained_output/model_runs/qwen3_0_6b"
-FIG_DIR = MODEL_RUN / "reports/figures"
+MODEL_RUN = config.MODEL_RUN_DIR
 
 # The directory ETB_LLM_Categoriser.ipynb writes (MODEL_RUN["output_dir"]). Every
 # figure is resolved from this path, so there is no dated run key to keep in sync.
 LIVE_KEY = MODEL_RUN.name
+
+
+def run_dir(key: str) -> Path:
+    """Folder for a named run under trained_output/model_runs/."""
+    return MODEL_RUN.parent / key
+
+
+def figure_dir(run) -> Path:
+    """Where a run's PNG and HTML charts are written."""
+    return Path(run.reports) / "figures"
 
 _KEY_RE = re.compile(
     r"layers\.(\d+)\.(?:self_attn|mlp)\.([a-z_]+_proj)\.(lora_[aAbB])(?:\.weight)?$"
@@ -59,13 +68,18 @@ def _checkpoint_list(directory, pattern, final):
 
 
 def available_runs():
-    """{key: human label} for the live run directory; empty until it holds an adapter."""
-    live = _live_spec()
-    if live is None:
-        return {}
-    saved = datetime.fromtimestamp(live["adapter"].stat().st_mtime).strftime("%Y-%m-%d %H:%M")
-    return {LIVE_KEY: f"{live['format'].upper()} run · {saved} · "
-                      f"{len(live['checkpoints'])} checkpoints"}
+    """{key: human label} for every run folder that holds an adapter."""
+    runs = {}
+    for directory in sorted(MODEL_RUN.parent.iterdir()) if MODEL_RUN.parent.is_dir() else []:
+        if not directory.is_dir():
+            continue
+        spec = _live_spec(directory)
+        if spec is None:
+            continue
+        saved = datetime.fromtimestamp(spec["adapter"].stat().st_mtime).strftime("%Y-%m-%d %H:%M")
+        runs[directory.name] = (f"{spec['format'].upper()} run · {saved} · "
+                                f"{len(spec['checkpoints'])} checkpoints")
+    return runs
 
 
 def default_run():
@@ -74,16 +88,16 @@ def default_run():
 
 
 def load_run(key=None):
-    """Resolve the live run, including its effective LoRA scale and base model."""
+    """Resolve a run folder, including its effective LoRA scale and base model."""
     key = LIVE_KEY if key is None else key
-    if key != LIVE_KEY:
-        raise KeyError(f"Unknown run {key!r}; the only run is {LIVE_KEY!r}")
-    spec = _live_spec()
+    directory = run_dir(key)
+    spec = _live_spec(directory)
     if spec is None:
         raise FileNotFoundError(
-            f"{MODEL_RUN} holds no adapter; run ETB_LLM_Categoriser.ipynb first."
+            f"{directory} holds no adapter; train a run into it first "
+            f"(ETB_RUN={key} python training/train_lora.py ...)."
         )
-    spec = {"label": available_runs().get(LIVE_KEY, LIVE_KEY), **spec}
+    spec = {"label": available_runs().get(key, key), **spec}
 
     cfg = json.loads(spec["config_path"].read_text())
     if spec["format"] == "mlx":
@@ -95,10 +109,15 @@ def load_run(key=None):
         scale = float(cfg["lora_alpha"]) / rank
         recorded = Path(cfg.get("base_model_name_or_path") or "")
 
-    local_qwen3 = ROOT / "input_model/Qwen3-0.6B-4bit"
-    base_model = recorded if recorded.is_dir() else (local_qwen3 if local_qwen3.is_dir() else config.find_model_path())
+    base_model = recorded if recorded.is_dir() else None
+    if base_model is None and recorded.name:
+        # Adapters written elsewhere record a repo id or a path from another machine.
+        candidate = config.INPUT_MODEL_DIR / recorded.name
+        base_model = candidate if candidate.is_dir() else None
+    if base_model is None:
+        base_model = config.find_model_path()
 
-    return Run(key=key, reports=MODEL_RUN / "reports", base_model=base_model,
+    return Run(key=key, reports=directory / "reports", base_model=base_model,
                rank=rank, scale=scale, **spec)
 
 
@@ -188,13 +207,14 @@ def _last_step(history_path):
     return int(frame["step"].max()) if not frame.empty else 0
 
 
-def _live_spec():
-    """Descriptor for the run directory the categoriser writes, or None when empty.
+def _live_spec(directory=None):
+    """Descriptor for one run directory, or None when it holds no adapter.
 
-    Defining the run by directory lets a freshly retrained adapter be inspected
+    Defining a run by its folder lets a freshly retrained adapter be inspected
     without editing a dated key first.
     """
-    adapters = MODEL_RUN / "adapters"
+    directory = MODEL_RUN if directory is None else Path(directory)
+    adapters = directory / "adapters"
     mlx_adapter = adapters / "adapters.safetensors"
     peft_adapter = adapters / "adapter_model.safetensors"
 
@@ -202,7 +222,7 @@ def _live_spec():
         fmt = "mlx"
         adapter = mlx_adapter
         config_path = adapters / "adapter_config.json"
-        history_path = MODEL_RUN / "logs/train.log"
+        history_path = directory / "logs/train.log"
         saved_steps = [int(path.name[:7]) for path in adapters.glob("0[0-9]*_adapters.safetensors")]
         final_step = _last_step(history_path) or max(saved_steps, default=0)
         checkpoints = _checkpoint_list(adapters, "0[0-9]*_adapters.safetensors",

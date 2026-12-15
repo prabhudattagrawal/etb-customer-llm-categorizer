@@ -4,6 +4,7 @@ Values can be overridden with environment variables (prefix ``ETB_``) so the
 notebook can drive every stage without editing this file. Command-line flags
 still win where a script exposes them.
 """
+import json
 import os
 from pathlib import Path
 
@@ -27,7 +28,10 @@ ROOT = Path(__file__).resolve().parent
 # Folders
 INPUT_MODEL_DIR = ROOT / "input_model"          # paste the base model here
 OUTPUT_DIR = ROOT / "trained_output"            # everything trained / evaluated lands here
-MODEL_RUN_DIR = OUTPUT_DIR / "model_runs" / "qwen3_0_6b"
+# Each fine-tune writes its own folder under model_runs/. Set ETB_RUN to point the
+# command-line stages at a different run; the notebook passes paths explicitly.
+RUN_KEY = os.environ.get("ETB_RUN", "qwen3_0_6b")
+MODEL_RUN_DIR = OUTPUT_DIR / "model_runs" / RUN_KEY
 ADAPTER_DIR = MODEL_RUN_DIR / "adapters"
 REPORT_DIR = MODEL_RUN_DIR / "reports"
 BASELINE_DIR = OUTPUT_DIR / "baseline"
@@ -79,16 +83,34 @@ def ensure_dirs():
         d.mkdir(parents=True, exist_ok=True)
 
 
+def is_mlx_model(path):
+    """True when a folder holds an mlx_lm-converted model rather than a raw HF snapshot."""
+    try:
+        return "quantization" in json.loads((Path(path) / "config.json").read_text())
+    except (OSError, ValueError):
+        return False
+
+
+# The folder used when a script is not told which model to load. Set ETB_MODEL to
+# switch it; keeping it explicit stops a newly downloaded model from silently
+# becoming the default.
+DEFAULT_MODEL = os.environ.get("ETB_MODEL", "Qwen3-0.6B-4bit")
+
+
 def find_model_path(override=None):
     """Return the model folder: --model override, else the model pasted into input_model/."""
     if override:
         return Path(override).expanduser().resolve()
     if (INPUT_MODEL_DIR / "config.json").exists():
         return INPUT_MODEL_DIR
+    preferred = INPUT_MODEL_DIR / DEFAULT_MODEL
+    if (preferred / "config.json").exists():
+        return preferred
     found = sorted(p for p in INPUT_MODEL_DIR.iterdir()
                    if p.is_dir() and (p / "config.json").exists())
     if found:
-        return found[0]
+        # Prefer a converted checkpoint: a raw Hugging Face snapshot needs mlx_lm.convert first.
+        return next((p for p in found if is_mlx_model(p)), found[0])
     raise SystemExit(
         "No model found in input_model/. Paste an MLX model folder there "
         "(it must contain config.json and *.safetensors), or run:\n"

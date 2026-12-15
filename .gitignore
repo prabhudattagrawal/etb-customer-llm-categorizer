@@ -27,6 +27,7 @@ input_model/*
 !input_model/download_model.py
 trained_output/*
 !trained_output/README.md
+!trained_output/comparison/
 
 # Local run logs
 *.log

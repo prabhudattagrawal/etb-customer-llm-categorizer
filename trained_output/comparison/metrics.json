@@ -1,0 +1,52 @@
+{
+  "n_rows": 500,
+  "seed": 1907,
+  "models": {
+    "xgb": {
+      "accuracy": 0.998,
+      "macro_f1": 0.9976816016393321,
+      "invalid": 0
+    },
+    "qwen25_1_5b_mlx": {
+      "accuracy": 0.864,
+      "macro_f1": 0.7246422207364224,
+      "invalid": 0,
+      "grounded_pct": 100.0
+    },
+    "qwen3_0_6b": {
+      "accuracy": 0.804,
+      "macro_f1": 0.616874940545527,
+      "invalid": 0,
+      "grounded_pct": 100.0
+    }
+  },
+  "agreement": {
+    "xgb": {
+      "xgb": 1.0,
+      "qwen25_1_5b_mlx": 0.862,
+      "qwen3_0_6b": 0.806
+    },
+    "qwen25_1_5b_mlx": {
+      "xgb": 0.862,
+      "qwen25_1_5b_mlx": 1.0,
+      "qwen3_0_6b": 0.89
+    },
+    "qwen3_0_6b": {
+      "xgb": 0.806,
+      "qwen25_1_5b_mlx": 0.89,
+      "qwen3_0_6b": 1.0
+    }
+  },
+  "error_overlap": {
+    "0 wrong": 390,
+    "1 wrong": 53,
+    "2 wrong": 57,
+    "3 wrong": 0
+  },
+  "error_combinations": {
+    "qwen25_1_5b_mlx+qwen3_0_6b": 56,
+    "qwen3_0_6b": 41,
+    "qwen25_1_5b_mlx": 12,
+    "xgb+qwen3_0_6b": 1
+  }
+}
