@@ -1,7 +1,8 @@
 """XGBoost narration layer — template-based rationale generation.
 
 This module generates natural-language rationales from XGBoost predictions
-using deterministic templates based on feature values and the labelling rules.
+using deterministic templates based on feature values and the labelling rules
+(thresholds come from ``config.RULES``).
 It provides the "explainability" path without requiring an LLM for every row.
 
 Usage:
@@ -63,32 +64,25 @@ class NarrationLayer:
         return category, probs
 
     def get_top_features(self, customer: pd.Series, top_n: int = 3) -> list[tuple[str, float]]:
-        """Return top contributing features for this prediction using feature importance."""
+        """Top features pushing this customer towards the predicted category.
+
+        Uses XGBoost's per-row SHAP contributions (``pred_contribs``) for the
+        predicted class, so the list explains this prediction rather than the
+        model's global feature importance. Only positive contributions are kept.
+        """
+        import xgboost as xgb
+
         if isinstance(customer, dict):
             customer = pd.Series(customer)
 
         X = feature_matrix(pd.DataFrame([customer]))
-        importances = self.model.feature_importances_
-        feature_values = X.iloc[0].values
-
-        # Simple heuristic: feature importance × normalized value
-        contributions = []
-        for i, (name, imp) in enumerate(zip(self._feature_names, importances)):
-            val = feature_values[i]
-            # For binary/bool features, check if present
-            if name in ["autopay", "has_savings", "salary_credit", "emi_active"]:
-                if val > 0.5:
-                    contributions.append((name, imp * val))
-            elif name == "pay_code":
-                if val > 0:
-                    contributions.append((name, imp * val))
-            else:
-                # Normalize by typical range for this feature
-                normalized = min(val / 100, 1.0) if val > 1 else val
-                contributions.append((name, imp * normalized))
-
-        contributions.sort(key=lambda x: x[1], reverse=True)
-        return [(name, val) for name, val in contributions[:top_n] if val > 0]
+        contribs = self.model.get_booster().predict(xgb.DMatrix(X), pred_contribs=True)
+        probs = self.model.predict_proba(X)[0]
+        row = np.asarray(contribs)[0]
+        if row.ndim == 2:                       # multiclass: (classes, features + bias)
+            row = row[int(np.argmax(probs))]
+        pairs = sorted(zip(X.columns, row[:-1]), key=lambda item: item[1], reverse=True)
+        return [(name, float(val)) for name, val in pairs[:top_n] if val > 0]
 
     def narrate(self, customer: dict | pd.Series) -> dict:
         """Generate a structured explanation for the prediction."""
@@ -107,12 +101,15 @@ class NarrationLayer:
             dpd = int(customer.get("dpd_12m", 0))
             util = int(customer.get("util_pct", 0))
             trend = int(customer.get("spend_trend_pct", 0))
+            # Same cutoffs as labelling/rules.py: dpd >= risk_dpd_alone flags a customer
+            # by itself; a single missed payment also needs high util or a falling trend.
+            rules = config.RULES
             parts = []
             if dpd > 0:
                 parts.append(f"{dpd} delinquency event(s) in 12m")
-            if util >= 75:
+            if util >= rules["risk_util"]:
                 parts.append(f"high utilisation {util}%")
-            if trend <= -25:
+            if trend <= rules["risk_trend"]:
                 parts.append(f"declining spend trend {trend}%")
             rationale_parts.append("; ".join(parts) if parts else "delinquency and risk signals present")
 
@@ -171,7 +168,7 @@ class NarrationLayer:
         }
 
     def format_thoughts(self, result: dict) -> str:
-        """Format result as 'Thoughts: ... Category: ...' (same as LLM output)."""
+        """Format result as 'Thoughts: ... Category: ...' (no Risk flag / Segment lines)."""
         return f"Thoughts: {result['rationale']} ({result['confidence_note']}).\nCategory: {result['category']}"
 
 

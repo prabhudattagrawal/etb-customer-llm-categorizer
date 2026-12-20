@@ -3,7 +3,35 @@
 This log records substantive project, data, model, and pipeline changes. Entries
 are dated and versioned; use patch versions for incremental changes and a new
 minor version for project milestones. Keep attribution in the version heading:
-`Prabhudatt`, `Copilot Fusion`, or `OpenAI ChatGPT`.
+`Prabhudatt`, `Copilot Fusion`, `OpenAI ChatGPT`, or `Claude`.
+
+## v1.5.0 — 2026-12-19  — Prabhudatt + Claude
+
+Run All in the Categoriser now ends by running `ETB_LoRA_Inspection.ipynb` and then
+`ETB_Model_Comparison.ipynb` for the models in `MODELS_TO_RUN`. No project notebook or training was run.
+
+### Chain
+
+- `RUN_MODEL_COMPARISON = True` (new) sits beside `RUN_LORA_INSPECTION`. The executed copy is
+  `trained_output/comparison/ETB_Model_Comparison_executed.ipynb` (`..._executed_smoke.ipynb` for a smoke test).
+- The comparison runs even when the inspection fails. The last cell lists every stage and raises an error if
+  one failed or a model was left out.
+- `execute_notebook` in `training/run_manager.py` runs both, and removes an old executed copy first.
+- Notebook text and README say that the comparison runs automatically and can also be opened by hand.
+
+### Folder state
+
+- `data/` and `trained_output/` hold no generated files. The smoke-test output was already gone, so only
+  `.DS_Store` and `__pycache__` files were deleted.
+- Missing from disk and not restored: `tests/` and `docs/images/weighted_neural_network.png`. Git has the last
+  committed version of the image and `tests/test_plots.py`, but not the uncommitted edits or the other tests.
+
+### Verified
+
+- All three notebooks pass `nbformat.validate`, every code cell compiles, and outputs are cleared. The settings
+  are for a real run.
+- The chain cells were run on small stand-in notebooks: all ok, failed inspection, and a model without an evaluation.
+- The unit tests could not be run, because `tests/` is missing.
 
 ## v1.4.1 — 2026-12-15 — Prabhudatt
 

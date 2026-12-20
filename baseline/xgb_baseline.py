@@ -17,12 +17,19 @@ import config
 from baseline.features import feature_matrix
 
 
+def load_split(name):
+    """Prefer the tracked Parquet split; fall back to the local CSV mirror."""
+    parquet, csv = config.PROCESSED_DIR / f"{name}.parquet", config.PROCESSED_DIR / f"{name}.csv"
+    if parquet.exists():
+        return pd.read_parquet(parquet, engine="pyarrow")
+    if csv.exists():
+        return pd.read_csv(csv)
+    raise SystemExit("Processed data missing. Run dataset_prep/build_dataset.py first.")
+
+
 def main():
     config.ensure_dirs()
-    train_p, test_p = config.PROCESSED_DIR / "train.csv", config.PROCESSED_DIR / "test.csv"
-    if not train_p.exists():
-        raise SystemExit("Processed data missing. Run dataset_prep/build_dataset.py first.")
-    train, test = pd.read_csv(train_p), pd.read_csv(test_p)
+    train, test = load_split("train"), load_split("test")
 
     le = LabelEncoder().fit(config.CATEGORIES)
     model = XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.1,

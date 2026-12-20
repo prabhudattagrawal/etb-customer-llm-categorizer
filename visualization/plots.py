@@ -1,7 +1,8 @@
 """Figures for adapter inspection.
 
 Every function takes prepared frames and returns a figure, so nothing here reads
-files or prints. Callers either ``fig.savefig(...)`` or display it; the notebook
+files or prints. ``title`` is the ending of the figure title, normally ``Run.title``
+("Qwen2.5 1.5B · rank 16"). Callers either ``fig.savefig(...)`` or display it; the notebook
 does both.
 
 Styling comes from :mod:`visualization.theme`, which mirrors Part A.0 of
@@ -46,17 +47,26 @@ def _heatmap(ax, grid, title, cmap=theme.HEATMAP_CMAP):
 
 
 def training_progress(history, fmt, title):
-    """Loss on a log scale, plus throughput (MLX) or gradient norm and lr (PEFT)."""
+    """Loss on a log scale, plus throughput (MLX) or gradient norm and lr (PEFT).
+
+    Validation loss is drawn as points when the history has a ``val_loss`` column
+    with values (MLX logs); PEFT histories and logs without it still plot.
+    """
+    val = history.dropna(subset=["val_loss"]) if "val_loss" in history else history.iloc[0:0]
+    history = history.dropna(subset=["loss"])
     fig, (ax_loss, ax_aux) = plt.subplots(1, 2, figsize=(FIG_WIDTH, 4.6),
                                           gridspec_kw={"width_ratios": [1.35, 1]})
 
     ax_loss.plot(history.step, history.loss, color=SINGLE_COLOR, linewidth=0.9, alpha=0.35,
                  label="loss (per sample)")
     ax_loss.plot(history.step, history.smooth, color=SINGLE_COLOR, linewidth=2.0, label="smoothed")
+    if len(val):
+        ax_loss.plot(val.step, val.val_loss, color=PLOT_COLORS["orange"], linewidth=1.0,
+                     marker="o", markersize=4, label="validation loss")
     ax_loss.set_yscale("log")
     ax_loss.set_xlabel("Iteration")
-    ax_loss.set_ylabel("Training loss (log scale)")
-    ax_loss.set_title("Training loss")
+    ax_loss.set_ylabel("Loss (log scale)" if len(val) else "Training loss (log scale)")
+    ax_loss.set_title("Training and validation loss" if len(val) else "Training loss")
     legend = ax_loss.legend(loc="upper right")
     for label in legend.get_texts():          # the raw line's alpha also tints its label
         label.set_color(TITLE_COLOR)
@@ -85,7 +95,7 @@ def training_progress(history, fmt, title):
 
     ax_aux.set_xlabel("Iteration")
     theme.thousands(ax_aux.xaxis, compact=True)
-    return theme.finish_figure(fig, f"Visual 1 — training progress · {title}", show=False)
+    return theme.finish_figure(fig, f"Training progress · {title}", show=False)
 
 
 def adapter_magnitudes(table, modules, title):
@@ -109,7 +119,7 @@ def adapter_magnitudes(table, modules, title):
     theme.style_eda_axis(axes[2], grid_axis="y")
     theme.thousands(axes[2].yaxis, compact=True)
 
-    return theme.finish_figure(fig, f"Visual 2 — adapter magnitudes · {title}", show=False)
+    return theme.finish_figure(fig, f"Adapter magnitudes · {title}", show=False)
 
 
 def effective_updates(table, title):
@@ -135,7 +145,7 @@ def effective_updates(table, title):
     axes[1].set_xticks(range(1, spectra.shape[1] + 1))
     theme.style_eda_axis(axes[1])
 
-    return theme.finish_figure(fig, f"Visual 3 — effective weight update · {title}", show=False)
+    return theme.finish_figure(fig, f"Effective weight update · {title}", show=False)
 
 
 def checkpoint_evolution(checkpoints, title):
@@ -178,11 +188,15 @@ def checkpoint_evolution(checkpoints, title):
     axes[2].spines[:].set_visible(False)
     fig.colorbar(image, ax=axes[2], fraction=0.046, pad=0.04, label="‖ΔW‖")
 
-    return theme.finish_figure(fig, f"Visual 4 — checkpoint evolution · {title}", show=False), per_layer
+    return theme.finish_figure(fig, f"Checkpoint evolution · {title}", show=False), per_layer
 
 
 def behaviour(sample, title):
-    """Per-category recall, tuned confusion, and the answer mix. Returns metrics too."""
+    """Per-category recall, tuned confusion, and the answer mix. Returns metrics too.
+
+    ``base`` is the instruct-tuned base model answering with thinking switched off.
+    ``base_format_compliance`` is the share of *base* answers that contain 'Category:'.
+    """
     from sklearn.metrics import accuracy_score, f1_score
 
     import config
@@ -205,7 +219,7 @@ def behaviour(sample, title):
 
     positions = np.arange(len(recall))
     base_bars = axes[0].bar(positions - 0.2, recall["base"], width=0.4,
-                           label=f"base · acc {base_acc:.0%}", color=BEFORE_COLOR)
+                           label=f"base (thinking off) · acc {base_acc:.0%}", color=BEFORE_COLOR)
     tuned_bars = axes[0].bar(positions + 0.2, recall["tuned"], width=0.4,
                              label=f"tuned · acc {tuned_acc:.0%}", color=AFTER_COLOR)
     theme.value_labels(axes[0], base_bars, recall["base"], formatter=lambda value: f"{value:.0%}")
@@ -215,7 +229,7 @@ def behaviour(sample, title):
     axes[0].set_ylim(0, 1.22)
     axes[0].set_title("Per-category recall", pad=24)
     axes[0].legend(loc="upper left", fontsize=8)
-    axes[0].text(0.0, 1.01, f"base wrote 'Category:' in {compliance:.0%} of answers",
+    axes[0].text(0.0, 1.01, f"base (thinking off) wrote 'Category:' in {compliance:.0%} of answers",
                  transform=axes[0].transAxes, ha="left", va="bottom",
                  fontsize=8.5, color=MUTED_TEXT)
     theme.style_eda_axis(axes[0])
@@ -243,7 +257,7 @@ def behaviour(sample, title):
 
     mix = pd.DataFrame({
         "gold": sample.category.value_counts(normalize=True),
-        "base": sample.base_pred.value_counts(normalize=True),
+        "base (thinking off)": sample.base_pred.value_counts(normalize=True),
         "tuned": sample.tuned_pred.value_counts(normalize=True),
     }).reindex(categories, fill_value=0)
     mix.plot(kind="barh", ax=axes[2], color=[SINGLE_COLOR, BEFORE_COLOR, AFTER_COLOR], width=0.75)
@@ -255,9 +269,9 @@ def behaviour(sample, title):
 
     metrics = {"base_accuracy": base_acc, "base_macro_f1": base_f1,
                "tuned_accuracy": tuned_acc, "tuned_macro_f1": tuned_f1,
-               "format_compliance": compliance,
+               "base_format_compliance": compliance,
                "same_answer": float((sample.base_pred == sample.tuned_pred).mean())}
-    return theme.finish_figure(fig, f"Visual 5 — base vs fine-tuned behaviour · {title}", show=False), metrics
+    return theme.finish_figure(fig, f"Base (thinking off) vs fine-tuned · {title}", show=False), metrics
 
 
 def _scale_from_palette():
@@ -301,7 +315,7 @@ def surface_3d(per_layer, title):
         colorbar={"title": "‖ΔW‖", "outlinewidth": 0},
     ))
     figure.update_layout(**_plotly_layout(
-        f"Visual 6a — layer × checkpoint × ‖ΔW‖ · {title}",
+        f"Layer × checkpoint × ‖ΔW‖ · {title}",
         xaxis_title="Iteration",
         yaxis_title="Layer",
         zaxis_title="Mean ‖ΔW‖",
@@ -334,7 +348,7 @@ def checkpoint_pca(checkpoints, title):
         line={"width": 4, "color": PLOT_COLORS["purple"]},
     ))
     figure.update_layout(**_plotly_layout(
-        (f"Visual 6b — checkpoint path in PCA space · {title} "
+        (f"Checkpoint path in PCA space · {title} "
          f"(PC1–3 = {explained.sum():.0%} of variance)"),
         xaxis_title=f"PC1 ({explained[0]:.0%})",
         yaxis_title=f"PC2 ({explained[1]:.0%})",

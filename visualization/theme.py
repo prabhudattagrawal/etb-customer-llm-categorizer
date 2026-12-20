@@ -1,11 +1,12 @@
 """The project's one chart theme.
 
-Both notebooks import this module, so a palette or size change happens once:
+The notebooks import this module, so a palette or size change happens once:
 
 * ``ETB_LLM_Categoriser.ipynb`` — Part A.0 imports the palette, figure sizes and the
   ``style_eda_axis`` / ``thousands`` / ``legend_outside`` / ``finish_figure`` helpers.
 * ``ETB_LoRA_Inspection.ipynb`` — via :mod:`visualization.plots`, which calls
   :func:`apply` at import.
+* ``ETB_Model_Comparison.ipynb`` — via :mod:`visualization.comparison`.
 
 Palette
 -------

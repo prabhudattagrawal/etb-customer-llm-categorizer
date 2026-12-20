@@ -1,8 +1,10 @@
 """Compare the untouched base model with the fine-tuned one on held-out records.
 
-Answers are generated greedily, so reruns are deterministic. The base checkpoint
-is pretrained, not instruct-tuned, so it gets a longer token budget before it
-reaches ``Category:``; the fine-tuned model stops on its own.
+Answers are generated greedily, so reruns are deterministic. The base checkpoints are
+instruct-tuned (Qwen3 is a hybrid-thinking model), but they have not seen this task's
+answer format. Prompts are built with thinking switched off, so the base model does not
+spend its tokens inside ``<think>``, and it gets a longer token budget to reach
+``Category:``; the fine-tuned model stops on its own.
 """
 import gc
 import json
@@ -62,6 +64,23 @@ def _answer(model, tokenizer, prompts, max_tokens):
             for prompt in prompts]
 
 
+def _chat_prompt(tokenizer, messages):
+    """Generation prompt with thinking off; plain template if that option is unsupported."""
+    try:
+        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                             enable_thinking=False)
+    except TypeError:
+        return tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+
+
+def _free_memory():
+    """Return a deleted model's memory, including MLX's buffer cache, before the next load."""
+    import mlx.core as mx
+
+    gc.collect()
+    mx.clear_cache()
+
+
 def compare(run, n_per_class=10, base_max_tokens=400, seed=None):
     """Answer the same prompts with the base model and with base + adapter."""
     from mlx_lm import load
@@ -70,18 +89,16 @@ def compare(run, n_per_class=10, base_max_tokens=400, seed=None):
     sample = sample_records(n_per_class, seed)
 
     base_model, tokenizer = load(str(run.base_model))
-    sample["prompt"] = [
-        tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        for messages in sample["messages"]
-    ]
+    # The same prompts go to the base and the tuned model.
+    sample["prompt"] = [_chat_prompt(tokenizer, messages) for messages in sample["messages"]]
     sample["base_answer"] = _answer(base_model, tokenizer, sample["prompt"], base_max_tokens)
     sample["base_pred"] = sample["base_answer"].map(parse_category)
     del base_model
-    gc.collect()
+    _free_memory()
 
     tuned_model, _ = load(str(run.base_model), adapter_path=str(run.adapter.parent))
     sample["tuned_answer"] = _answer(tuned_model, tokenizer, sample["prompt"], config.MAX_NEW_TOKENS)
     sample["tuned_pred"] = sample["tuned_answer"].map(parse_category)
     del tuned_model
-    gc.collect()
+    _free_memory()
     return sample

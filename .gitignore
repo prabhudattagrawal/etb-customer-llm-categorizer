@@ -15,8 +15,8 @@ htmlcov/
 # macOS
 .DS_Store
 
-# Generated CSV mirrors stay local; the Parquet/JSONL payloads are tracked so the
-# Colab run clones the same dataset that produced the local benchmark.
+# Generated CSV mirrors stay local; the Parquet/JSONL payloads are tracked so a
+# clone reproduces the benchmark.
 data/raw/*.csv
 data/labelled/*.csv
 data/processed/*.csv
@@ -40,6 +40,7 @@ sessions/
 # Archived notebooks
 bin/
 !bin/.gitkeep
+backup_notebooks_*.zip
 
 # Environment and IDE
 .env

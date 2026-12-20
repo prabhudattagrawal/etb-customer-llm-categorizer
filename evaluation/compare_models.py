@@ -4,8 +4,8 @@ All models see the same rows, so predictions can be paired by ``customer_id``.
 XGBoost is refit from ``data/processed/train.parquet`` with the hyperparameters in
 ``baseline/xgb_baseline.py``; no saved prediction file is needed.
 
-    python evaluation/compare_models.py --n 500
-    python evaluation/compare_models.py --n 500 --skip-llm      # XGBoost only
+    python evaluation/compare_models.py              # config.N_EVAL rows
+    python evaluation/compare_models.py --skip-llm   # XGBoost only
 
 Writes ``comparison.csv`` and ``metrics.json`` under ``trained_output/comparison/``.
 """
@@ -24,7 +24,7 @@ from xgboost import XGBClassifier
 
 import config
 from baseline.features import feature_matrix
-from utils import grounded, parse_category
+from utils import eval_sample, grounded, parse_category, risk_segment_metrics
 from visualization import runs
 
 
@@ -62,11 +62,14 @@ def llm_answers(key, frame, max_tokens):
 
 def score(frame, column):
     truth = frame["category"]
-    return {
+    result = {
         "accuracy": float(accuracy_score(truth, frame[column])),
         "macro_f1": float(f1_score(truth, frame[column], average="macro", zero_division=0)),
         "invalid": int((frame[column] == "INVALID").sum()),
     }
+    if "rule_category" in frame:
+        result["accuracy_vs_rules"] = float(accuracy_score(frame["rule_category"], frame[column]))
+    return result
 
 
 def pairwise(frame, models):
@@ -90,7 +93,9 @@ def error_overlap(frame, models):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--n", type=int, default=500, help="rows to sample from the test split")
+    parser.add_argument("--n", type=int, default=config.N_EVAL, help="rows to sample from the test split")
+    parser.add_argument("--min-per-class", type=int, default=config.EVAL_MIN_PER_CLASS,
+                        help="at least this many rows of every category (0 = plain random sample)")
     parser.add_argument("--seed", type=int, default=config.SEED, help="sample seed for every model")
     parser.add_argument("--run", action="append", default=None,
                         help="LLM run key; repeat for several (default: every available run)")
@@ -100,24 +105,28 @@ def main():
     args = parser.parse_args()
 
     test = pd.read_parquet(config.PROCESSED_DIR / "test.parquet", engine="pyarrow")
-    frame = test.sample(min(args.n, len(test)), random_state=args.seed).reset_index(drop=True)
+    frame = eval_sample(test, args.n, args.seed, args.min_per_class).reset_index(drop=True)
     print(f"rows {len(frame)} of {len(test)} · seed {args.seed}", flush=True)
 
     frame["xgb_pred"] = xgb_predictions(frame)
 
     keys = [] if args.skip_llm else (args.run or sorted(runs.available_runs()))
+    part_scores = {}
     for key in keys:
         answers = llm_answers(key, frame, args.max_tokens)
         frame[f"{key}_pred"] = [parse_category(answer) for answer in answers]
         frame[f"{key}_answer"] = answers
+        parts = risk_segment_metrics(frame, answers)
+        if parts:
+            part_scores[key] = parts
         frame[f"{key}_grounded"] = [grounded(answer, record)
                                     for answer, record in zip(answers, frame["prompt_text"])]
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    write_outputs(frame, keys, args)
+    write_outputs(frame, keys, args, part_scores)
 
 
-def write_outputs(frame, keys, args):
+def write_outputs(frame, keys, args, part_scores=None):
     """Score everything, write the CSV and metrics, and print the summary."""
     models = {"xgb": "xgb_pred", **{key: f"{key}_pred" for key in keys}}
     metrics = {"n_rows": len(frame), "seed": args.seed, "models": {}}
@@ -125,11 +134,12 @@ def write_outputs(frame, keys, args):
         metrics["models"][name] = score(frame, column)
     for key in keys:
         metrics["models"][key]["grounded_pct"] = float(100 * frame[f"{key}_grounded"].mean())
+    for key, parts in (part_scores or {}).items():
+        metrics["models"][key].update(parts)
     metrics["agreement"] = pairwise(frame, models)
     metrics["error_overlap"], metrics["error_combinations"] = error_overlap(frame, models)
 
-    frame.to_csv(args.out_dir / "comparison.csv", index=False)
-    keep = ["customer_id", "category", "xgb_pred"]
+    keep = ["customer_id", "category"] + (["rule_category"] if "rule_category" in frame else []) + ["xgb_pred"]
     for key in keys:
         keep += [f"{key}_pred", f"{key}_grounded", f"{key}_answer"]
     frame[keep].to_csv(args.out_dir / "comparison.csv", index=False)

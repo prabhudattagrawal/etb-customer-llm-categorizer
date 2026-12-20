@@ -127,7 +127,7 @@ def main():
     print(f"  Source: {result['source']}")
     print(f"  Rationale: {result['rationale']}")
 
-    # Force LLM usage for demo
+    # XGBoost only: the LLM is never consulted, whatever the confidence
     result_llm = predictor.predict(sample, use_llm_if_uncertain=False)
     print(f"\nXGBoost-only case:")
     print(f"  Category: {result_llm['category']}")

@@ -1,6 +1,6 @@
 """Convert a PEFT LoRA adapter into the format mlx-lm loads.
 
-The Colab QLoRA trainer saves PEFT files: ``adapter_model.safetensors`` with
+The QLoRA trainer saves PEFT files: ``adapter_model.safetensors`` with
 ``.lora_A.weight`` / ``.lora_B.weight`` keys and an ``adapter_config.json`` that
 carries ``peft_type``, ``r`` and ``lora_alpha``. mlx-lm cannot read that layout;
 it wants ``adapters.safetensors`` with ``.lora_a`` / ``.lora_b`` keys, the two

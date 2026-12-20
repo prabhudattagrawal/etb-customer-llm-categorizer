@@ -32,11 +32,11 @@ def build(run_key=None, out_dir=None, behaviour_samples=10, with_behaviour=True)
     checkpoints = runs.checkpoint_table(run)
 
     figures = {
-        "1_training_progress": plots.training_progress(history, run.format, run.key),
-        "2_adapter_magnitudes": plots.adapter_magnitudes(table, modules, run.key),
-        "3_effective_updates": plots.effective_updates(table, run.key),
+        "1_training_progress": plots.training_progress(history, run.format, run.title),
+        "2_adapter_magnitudes": plots.adapter_magnitudes(table, modules, run.title),
+        "3_effective_updates": plots.effective_updates(table, run.title),
     }
-    evolution, per_layer = plots.checkpoint_evolution(checkpoints, run.key)
+    evolution, per_layer = plots.checkpoint_evolution(checkpoints, run.title)
     figures["4_checkpoint_evolution"] = evolution
 
     for name, figure in figures.items():
@@ -45,9 +45,9 @@ def build(run_key=None, out_dir=None, behaviour_samples=10, with_behaviour=True)
         plt.close(figure)
         written[name] = path
 
-    views = {"6a_3d_surface": plots.surface_3d(per_layer, run.key)}
+    views = {"6a_3d_surface": plots.surface_3d(per_layer, run.title)}
     if checkpoints["step"].nunique() >= 4:
-        views["6b_checkpoint_pca"] = plots.checkpoint_pca(checkpoints, run.key)
+        views["6b_checkpoint_pca"] = plots.checkpoint_pca(checkpoints, run.title)
     else:
         print(f"skipping {run.key}_6b_checkpoint_pca: "
               f"{checkpoints['step'].nunique()} checkpoints, need at least 4")
@@ -58,7 +58,7 @@ def build(run_key=None, out_dir=None, behaviour_samples=10, with_behaviour=True)
 
     if with_behaviour:
         sample = behaviour.compare(run, behaviour_samples)
-        chart, metrics = plots.behaviour(sample, run.key)
+        chart, metrics = plots.behaviour(sample, run.model)
         path = out_dir / f"{run.key}_5_before_after_behaviour.png"
         chart.savefig(path, dpi=150, bbox_inches="tight")
         plt.close(chart)

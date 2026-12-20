@@ -1,4 +1,4 @@
-# Core (both local MLX and Colab)
+# Core
 pandas
 numpy
 scikit-learn>=1.4,<2
@@ -8,13 +8,6 @@ pyarrow
 
 # Local MLX (Apple Silicon)
 mlx-lm
-
-# Colab GPU runtime (CUDA PyTorch preinstalled in Colab)
-# transformers>=4.51,<5
-# peft>=0.15,<1
-# bitsandbytes>=0.45,<1
-# accelerate>=1.2,<2
-# google-api-python-client>=2.100,<3
 
 # Notebook-first workflow (run every stage from ETB_LLM_Categoriser.ipynb)
 jupyterlab

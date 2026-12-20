@@ -12,13 +12,14 @@ runs      run registry, adapter tensors, module table, training history
 plots     the five 2D figures and the two 3D views
 behaviour base vs fine-tuned generation on held-out records
 report    build every figure for one run and save it
+comparison charts for ETB_Model_Comparison.ipynb
 
 Submodules load on first access, so importing ``visualization.theme`` does not pull
 in the model stack.
 """
 import importlib
 
-_SUBMODULES = {"behaviour", "plots", "report", "runs", "theme"}
+_SUBMODULES = {"behaviour", "comparison", "plots", "report", "runs", "theme"}
 
 __all__ = sorted(_SUBMODULES)
 

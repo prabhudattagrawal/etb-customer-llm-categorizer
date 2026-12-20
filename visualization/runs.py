@@ -11,6 +11,7 @@ Both store the same low-rank factors in transposed layouts, so `read_adapter`
 normalises to ``A (rank, in)`` and ``B (out, rank)`` and no caller has to care.
 """
 import json
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime
@@ -21,6 +22,7 @@ import pandas as pd
 from safetensors import safe_open
 
 import config
+from evaluation.model_comparison import run_label
 
 ROOT = config.ROOT
 MODEL_RUN = config.MODEL_RUN_DIR
@@ -28,6 +30,9 @@ MODEL_RUN = config.MODEL_RUN_DIR
 # The directory ETB_LLM_Categoriser.ipynb writes (MODEL_RUN["output_dir"]). Every
 # figure is resolved from this path, so there is no dated run key to keep in sync.
 LIVE_KEY = MODEL_RUN.name
+
+# Runs ETB_LoRA_Inspection.ipynb draws, in this order.
+INSPECT_RUNS = ("qwen3_0_6b", "qwen25_1_5b_mlx")
 
 
 def run_dir(key: str) -> Path:
@@ -59,6 +64,43 @@ class Run:
     base_model: Path
     rank: int
     scale: float
+    model: str = ""          # plain model name, e.g. "Qwen2.5 1.5B"
+
+    @property
+    def title(self):
+        """Chart-title ending, e.g. "Qwen2.5 1.5B · rank 16"."""
+        return f"{self.model or self.key} · rank {self.rank}"
+
+
+def model_label(key):
+    """Plain model name for a run folder, whether or not it has been trained."""
+    info = run_dir(key) / "reports" / "run_info.json"
+    return run_label(key, json.loads(info.read_text()) if info.is_file() else None)
+
+
+def inspection_keys(keys=INSPECT_RUNS, smoke=False):
+    """Run folders to inspect, in order.
+
+    ``ETB_INSPECT_RUNS`` (comma-separated) replaces ``keys``. ``smoke=True`` or
+    ``ETB_SMOKE=1`` switches to the ``_smoke`` folders.
+    """
+    override = [key.strip() for key in os.environ.get("ETB_INSPECT_RUNS", "").split(",") if key.strip()]
+    smoke = smoke or os.environ.get("ETB_SMOKE") == "1"
+    return [key + "_smoke" if smoke and not key.endswith("_smoke") else key for key in override or keys]
+
+
+def load_runs(keys):
+    """{key: Run} for every run that has an adapter; the others are reported and left out."""
+    loaded = {}
+    for key in keys:
+        if _live_spec(run_dir(key)) is None:
+            print(f"SKIPPED  {model_label(key)}: no adapter in {run_dir(key)}")
+        else:
+            loaded[key] = load_run(key)
+    if not loaded:
+        raise FileNotFoundError(f"None of these runs has an adapter: {', '.join(keys)}. "
+                                "Train them in ETB_LLM_Categoriser.ipynb first.")
+    return loaded
 
 
 def _checkpoint_list(directory, pattern, final):
@@ -118,7 +160,7 @@ def load_run(key=None):
         base_model = config.find_model_path()
 
     return Run(key=key, reports=directory / "reports", base_model=base_model,
-               rank=rank, scale=scale, **spec)
+               rank=rank, scale=scale, model=model_label(key), **spec)
 
 
 def read_adapter(path, fmt):
@@ -174,6 +216,12 @@ def _parse_compact(value):
 
 
 def _mlx_history(log_path):
+    """Rows of an mlx-lm log table, in log order.
+
+    Training rows (``10    0.723 ▼    28    1.0k``) fill loss / tok_s / tokens.
+    Validation rows (``30    val 0.103    6.38s``) fill only ``val_loss``; each
+    kind leaves the other's columns as NaN.
+    """
     text = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", Path(log_path).read_text(errors="replace"))
     rows = []
     for line in text.replace("\r", "\n").split("\n"):
@@ -184,6 +232,15 @@ def _mlx_history(log_path):
                 "loss": float(match.group(2)),
                 "tok_s": float(match.group(3)),
                 "tokens": _parse_compact(match.group(4)),
+                "val_loss": np.nan,
+            })
+            continue
+        match = re.match(r"^\s+(\d[\d,]*)\s+val\s+([0-9.]+)\s+[0-9.]+s\s*$", line)
+        if match:
+            rows.append({
+                "step": int(match.group(1).replace(",", "")),
+                "loss": np.nan, "tok_s": np.nan, "tokens": np.nan,
+                "val_loss": float(match.group(2)),
             })
     return pd.DataFrame(rows)
 
@@ -225,8 +282,11 @@ def _live_spec(directory=None):
         history_path = directory / "logs/train.log"
         saved_steps = [int(path.name[:7]) for path in adapters.glob("0[0-9]*_adapters.safetensors")]
         final_step = _last_step(history_path) or max(saved_steps, default=0)
+        # train_lora.py (v1.5.0) may swap the best-validation checkpoint into
+        # adapters.safetensors; the last step then lives in final_adapters.safetensors.
+        last = adapters / "final_adapters.safetensors"
         checkpoints = _checkpoint_list(adapters, "0[0-9]*_adapters.safetensors",
-                                       (final_step, adapter))
+                                       (final_step, last if last.is_file() else adapter))
     elif peft_adapter.is_file() and (adapters / "adapter_config.peft.json").is_file():
         states = sorted((adapters / "checkpoints").glob("checkpoint-*/trainer_state.json"),
                         key=lambda path: int(path.parent.name.split("-")[-1]))
@@ -257,11 +317,16 @@ def _live_spec(directory=None):
 
 
 def training_history(run):
-    """Loss (and throughput or gradient norm) sampled from the run's own log."""
+    """Loss (and throughput or gradient norm) sampled from the run's own log.
+
+    MLX runs also carry ``val_loss`` on separate validation rows, where ``loss`` is
+    NaN. Use ``history.dropna(subset=["loss"])`` for the training rows alone.
+    """
     frame = _mlx_history(run.history_path) if run.format == "mlx" else _peft_history(run.history_path)
-    if frame.empty:
+    if frame.empty or frame["loss"].isna().all():
         raise ValueError(f"No training history parsed from {run.history_path}")
-    frame["smooth"] = frame["loss"].ewm(span=max(3, len(frame) // 40), adjust=False).mean()
+    train_loss = frame["loss"].dropna()         # validation rows have no training loss
+    frame["smooth"] = train_loss.ewm(span=max(3, len(train_loss) // 40), adjust=False).mean()
     return frame
 
 
